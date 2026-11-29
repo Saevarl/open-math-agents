@@ -55,3 +55,35 @@ $$
 These are finite inequalities. To see the asymptotic result, it suffices to treat $2t_X+E\le\log_2 a$, since the other case already meets the claim. For both stated choices of $X$, $L$ is polynomial in $\log a$, $\pi(L)=O(\log a)$, and $h=O(\log a)$. The bracket in the last inequality is polynomial in $\log a$, so $h\ge \log_2 a-O(\log\log a)$. For $X=a^A$, $\pi(L)=o(\log a)$. For $X=a^{c\log(\log_2 a)}$, the prime number theorem gives $\pi(L)=(c+o(1))\log_2 a$. Substitution proves both claims. [Disjoint-path bound at a cutoff](divisor_paths.md)
 
 This argument places a lower bound on the number of large prime factors in a possible infinite family. Proving the original conjecture still requires ruling out unbounded families meeting these constraints.
+
+## Keeping the reduced denominator gives a stronger scale
+
+For bounded $E$, every fixed $0<\delta<1/2$ satisfies
+
+$$
+t_{2^{a^\delta}}\ \ge\ (1/2-\delta-o(1))\log_2 a.
+$$
+
+For each fixed positive rank $j$ and each fixed upper bound $E\le F$, the $j$-th largest prime outside $B$ is greater than $2^{c\sqrt{a\log a}}$ for every fixed $0<c<2^{-j-F/2}$ and sufficiently large $a$. These assertions allow the repeated odd prime powers themselves to have unrestricted size.
+
+Here is a finite inequality also covering unbounded excess. Fix an integer $Y\ge3$. Let $m_Y$ count the small pure odd components with bases at most $Y$. Write $E_{\le Y}$ and $E_{>Y}$ for the odd exponent excesses in those two ranges, and $r_Y$ for the number of repeated odd bases at most $Y$. Set
+
+$$
+b=m_Y+E_{\le Y}+r_Y,\qquad H_*=1+2t_Y+E_{>Y}.
+$$
+
+Then
+
+$$
+a\ \le\ 2^{H_*}\left[b\log_2(4Y)+\log_2(2H_*)\right].
+$$
+
+First set aside all odd components with bases at most $Y$. Reduce their partial unitary abundancy product to lowest terms, with denominator $d$. The $k$ small odd primes together have $k+E_{\le Y}$ prime-factor occurrences in their denominators. At least $k-r_Y-m_Y$ different small rows have a simple base $p$ with an odd factor in $p+1$. Every such odd factor is at most $Y$. These rows use at least that many occurrences in total, counting multiplicity. The full unitary identity guarantees that the available valuation is never exceeded. Thus $\Omega(d)\le b$ and $d\le Y^b$.
+
+Next set aside every seed component $s^{e_s}$ with $s>Y$ for which the odd part $d_s$ of $s^{e_s}+1$ has all prime factors at most $Y$. Such a seed has $d_s>1$, since a pure seed can only have base 3. The product of these $d_s$ divides $d$: each of its prime factors uses an occurrence in the original small denominator that the first set of rows has not yet paid. Consequently at most $b$ such seeds are set aside. Each costs a factor $s^{e_s}/d_s < 2^{w_s}\le4$ in passing to the next reduced denominator, because its $d_s$ cancels from $d$. The new reduced denominator is therefore at most $(4Y)^b$.
+
+The remaining components consist of $2^a$, the $t_Y$ large nonseeds, and seed components whose successors spend at least one odd prime above $Y$. After accounting for the binary row, at most $t_Y+E_{>Y}$ odd prime-factor occurrences above $Y$ are available to all other rows: every large seed has already used at least one of its own slots. Thus the number $h$ of remaining components satisfies $h\le H_*$. Apply the component-size lemma to the reduced prefix numerator and denominator. The product of the remaining components includes $2^a$, which proves the finite inequality. This extension uses the written cancellation argument and the Lean-verified arbitrary-prefix size bound. Its denominator and count inequalities have also been checked on all five known examples at each integer cutoff from 3 through 315. [Arbitrary-prefix lemma](component_size.lean)
+
+For $E\le F$ and $Y=\lfloor2^{a^\delta}\rfloor$, $b\le\pi(\lfloor\log_2(Y+1)\rfloor)+2F=O(a^\delta)$. If $t_Y\le\log_2 a$, taking logarithms of the finite inequality gives $\log_2 a\le 1+2t_Y+F+(2\delta+o(1))\log_2 a$. Larger $t_Y$ already satisfies the claim. For the fixed-rank version, suppose $t_Y\le j-1$ at $Y=\lfloor2^{c\sqrt{a\log a}}\rfloor$. Then $H_*\le2j-1+F$, while the prime number theorem gives $b\log_2(4Y)\le(2c^2+o(1))a$. The finite inequality would imply $1\le 2^{2j+F}c^2+o(1)$, a contradiction.
+
+There is also a consequence for unbounded exponents at fixed small bases. In a family where every repeated odd base is at most a fixed $Y$ and the total number of nonseed primes is bounded, $H_*$ is bounded, and $m_Y$ and $r_Y$ are bounded. The finite inequality forces $E_{\le Y}\gg a$ as $a$ grows. Thus at least one of the finitely many small bases would have to occur to an exponent of order at least $a$.
