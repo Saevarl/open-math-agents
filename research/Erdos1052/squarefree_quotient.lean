@@ -169,6 +169,25 @@ theorem path_caps :
     start*(8/7)*(14/13)*(104/103)*(412/411)*large < cap := by
   norm_num
 
+private def allPathCaps (binary cap : ℚ) : Prop :=
+    let large : ℚ := 3072/3071
+    let rough := (64/63)*large
+    let sharp := (128/127)*(16256/16255)*large
+    let start := binary*(4/3)*(6/5)
+    binary*(4/3)*(4/3)*(16/15)*rough < cap ∧
+    binary*(4/3)*(30/29)*(4/3)*(16/15)*rough < cap ∧
+    start*(16/15)*rough < cap ∧
+    start*(8/7)*(112/111)*(16/15)*sharp < cap ∧
+    start*(8/7)*(14/13)*(832/831)*sharp < cap ∧
+    start*(8/7)*(14/13)*(104/103)*(412/411)*large < cap
+
+/-- Numerical path bounds at binary exponents at least ten and sixteen. -/
+theorem path_caps_950 : allPathCaps (1025/1024) (2*(1-2/949)) := by
+  norm_num [allPathCaps]
+
+theorem path_caps_654 : allPathCaps (65537/65536) (2*(1-2/653)) := by
+  norm_num [allPathCaps]
+
 /-- The odd-exponent gap persists after allowing every successor supported
 on lifted primes and two. -/
 theorem odd_caps :
@@ -218,3 +237,6 @@ end OMA.SquarefreeQuotient
 #print axioms OMA.SquarefreeQuotient.divisor_step
 #print axioms OMA.SquarefreeQuotient.small_layers
 #print axioms OMA.SquarefreeQuotient.density_cap
+
+#print axioms OMA.SquarefreeQuotient.path_caps_950
+#print axioms OMA.SquarefreeQuotient.path_caps_654
