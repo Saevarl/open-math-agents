@@ -79,7 +79,7 @@ def check_analytic_constants():
              for j in range(4) for r in square_roots]
     slope = sum(w for w, _ in terms) / 2
     intercept = Fraction(45, 100) - sum(w * shift for w, shift in terms) / 2
-    assert slope > Fraction(2, 3) and intercept > 0
+    assert slope > Fraction(6684, 10000) and intercept > Fraction(729, 10000)
 
     mass = Fraction(1)
     mean_log_upper = Fraction(0)
@@ -89,11 +89,19 @@ def check_analytic_constants():
         total_weight = sum(w for w, _ in factors)
         mass *= total_weight
         mean_log_upper += sum(w * i for w, i in factors) * log_upper(p) / total_weight
+    assert mass > Fraction(13916, 10000)
     assert 2 * mass**2 > 27 * Fraction(3, 8)**2
     assert mean_log_upper < Fraction(13, 10)
     assert Fraction(69, 100) < log_lower(Fraction(2)) and log_upper(2) < Fraction(694, 1000)
     assert log_upper(3) < Fraction(11, 10)
     assert log_lower(Fraction(512, 257)) > Fraction(17, 25)
+    exceptional_limit = Fraction(1, 65536)
+    assert 6 * exceptional_limit < log_lower(Fraction(2))
+    assert 24 * log_lower(Fraction(2)) > 16 and 1 + 24 * log_upper(2) < 18
+    assert 16 / Fraction(8) >= Fraction(13, 10)
+    assert Fraction(32, 3)**2 * 8**3 < 256**2
+    assert 18 + 2 + 128 < 150
+    assert Fraction(17, 25) + 301 * exceptional_limit < log_lower(Fraction(512, 257))
     assert Fraction(18, 17)**8 < Fraction(8, 5)
 
 
