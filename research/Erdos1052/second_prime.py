@@ -74,9 +74,10 @@ def suffix_bounds(primes, rows, capacity):
     return table
 
 
-def regular_cores(primes, lower):
-    options = components(primes)
-    rows = {p: [(e,p**e,factors) for e,factors in options(p)] for p in primes}
+def regular_cores(primes, lower, rows=None):
+    if rows is None:
+        options = components(primes)
+        rows = {p: [(e,p**e,factors) for e,factors in options(p)] for p in primes}
     index = {p:i for i,p in enumerate(primes)}
     bounds = suffix_bounds(primes, rows, max(e for e,_,_ in rows[2])+1)
     selected, paid = {}, {}
