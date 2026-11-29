@@ -17,3 +17,17 @@ At bit position $t$, put $u=\lceil 2^t x\rceil$ and $v=\lceil2^t y\rceil$. Both 
 [The exact search](two_chain_search.py) uses exponent bands $8,9,10,11$ and $a\ge12$. For each root pair and band it chooses a cutoff $B$ and encloses the entire range $Q\ge B$ by $1\le1+1/Q\le1+1/B$. It then checks every smaller proper odd prime power outside the root bases. When necessary it subdivides $a\ge12$ into the single exponents 12 through 22 and the final band $a\ge23$. Every required rectangle is excluded by depth 25. Only proper odd divisors less than 500 are needed to reject prefixes. The calculation discards no otherwise admissible rectangle because of a prime shared between the chains.
 
 The [search](two_chain_search.py) checks 255 large-power bands and 177 smaller powers counted across bands. Ten bands require subdivision. A separate implementation using full trial primality and explicit tests of disjointness gives the same exclusion. The finite endpoint restriction has a Lean proof. The classification also uses the written reduction and the exhaustive computation. Unrestricted numbers of chains and exceptions remain outside this result.
+
+
+## A reciprocal-sum bound for every unitary perfect number
+
+For every unitary perfect number with $a\ge8$, remove **any two disjoint chains** and let $E$ be the remaining odd prime-power components. The same calculation proves
+
+$$
+\prod_{Q\in E}(1+1/Q)>1+1/8193,\qquad
+\sum_{Q\in E}1/Q>\log(1+1/8193).
+$$
+
+For $a\ge12$, the two bounds hold with 2049 in place of 8193. There is no restriction on the number, values or exponents of the removed or remaining components other than the chain condition on the removed primes.
+
+Indeed, suppose the remaining product $C$ were at most the claimed threshold. In particular $C\le10/9$, so the same argument bounds the two roots. With at most one nonempty chain the full odd product would already be at most $(16/9)(10/9)<512/257$. For two nonempty chains replace $1+1/Q$ in the large-power bands by $C$. Only the real interval $1\le C\le1+1/B$ was used. The largest required $B$ over all root pairs in the five bands was respectively 8193, 4097, 4097, 4097 and 2049. Consequently all pairs are excluded. Taking logarithms proves the reciprocal-sum bound.

@@ -56,6 +56,7 @@ def root_pairs():
 
 def check():
     large_ranges = small_powers = refinements = 0
+    largest_cutoffs = {}
     for root, second in root_pairs():
         base = Fraction((root + 1) * (second + 1), 2)
         for exponent in range(8, 13):
@@ -68,6 +69,7 @@ def check():
             else:
                 raise AssertionError(("unresolved tail of odd powers", root, second, exponent))
             large_ranges += 1
+            largest_cutoffs[exponent] = max(largest_cutoffs.get(exponent, 0), cutoff)
             for q in range(9, cutoff, 2):
                 factors = prime_factors(q)
                 if len(factors) != 1:
@@ -86,8 +88,8 @@ def check():
                     point = d * binary_factor(a)
                     assert excludes(root, second, point, point, 25), (root, second, q, a)
                 assert excludes(root, second, d, d * binary_factor(23), 25), (root, second, q)
-    return large_ranges, small_powers, refinements
+    return large_ranges, small_powers, refinements, largest_cutoffs
 
 
 if __name__ == "__main__":
-    print("large-power bands, smaller powers across bands, refined bands", check())
+    print("large-power bands, smaller powers across bands, refined bands, maximum cutoffs by exponent band", check())
