@@ -9,7 +9,9 @@ Let $w_p=v_2(p^{v_p(n)}+1)$ for odd $p\mid n$. For the prime divisors of
 $2^a+1$ one has $w_p\le2$. Indeed, if $p\equiv7\pmod8$, then 2 is a square
 and $-1$ a nonsquare modulo $p$, contradicting $2^a\equiv-1\pmod p$.
 For the remaining residues $v_2(p+1)\le2$, and $w_p\le v_2(p+1)$.
-Both the excluded residue and the bound on $w_p$ are checked in Lean.
+The excluded residue, the bound on $w_p$, and the total binary
+valuation supplied outside the seed up to the loss of two per seed prime
+are checked in Lean.
 [Lean proof](seed_primes.lean)
 
 For $x>2$, set $T=\{p\mid n:p>x,\ p\nmid 2^a+1\}$. The following finite
@@ -36,6 +38,23 @@ prime divisor of $2^a+1$ exceeding
 $2a\exp(\log(2a)/(104\log\log(2a)))$ for sufficiently large $a$. These
 two prime divisors are distinct. The asymptotic allows the binary exponent
 and both primes to increase. [Stewart's theorem](https://doi.org/10.1007/s11511-013-0105-y)
+
+There is a rank version. Fix $B>0$. For each odd divisor $t$ of $a$ with
+$t\le(\log a)^B$, apply Stewart at $2a/t$. For sufficiently large $a$ the
+resulting prime exceeds $a\log a$ uniformly over these $t$, since the
+exponential factor eventually exceeds every fixed power of $\log a$.
+It divides $2^a+1$ since $t$ is odd. Its order is exactly $2a/t$,
+since the prime exceeds the cyclotomic index. Distinct $t$ therefore give
+distinct large seed primes, and the nonseed prime above is additional.
+[Primitive-divisor criterion and its application here](binary_valuation_scales.md)
+
+For a concrete consequence at the binary exponents in the $3^7$ branch,
+the sum of $v_2(p+1)$ over odd primes $p\le562$ equals 204. Each seed
+prime above 562 exceeds $2^9$, so their number is at most $a/9$.
+For $a\ge262$ the binary contribution at primes above 562 outside the
+seed is at least $a+1-204-2a/9>0$. In the $3^7$-only family such a prime
+must divide $r+1$ for a simple odd prime $r$, since $3^7+1=4\cdot547$.
+Thus there is a pair of odd primes $p,r$ with $p>562$ and $r\ge2p-1$.
 
 ## A finite certificate with an unrestricted largest prime
 

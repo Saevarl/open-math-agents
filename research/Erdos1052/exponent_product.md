@@ -114,3 +114,46 @@ Moreover, for $K>0$, the product of primes $q$ for which $e_q\ge q^K$
 is strictly less than $R^{2/K}$, since the product of their $K$th powers is at most $D<R^2$. These estimates allow $R$ itself to grow.
 An upper bound independent of the support would settle the finiteness
 question. [Erdős problem 1052](https://www.erdosproblems.com/1052)
+
+## A uniform asymptotic saving from Stewart's Fermat-quotient estimate
+
+Put $A=\log R$. Uniformly as $R$ tends to infinity over unitary perfect
+numbers,
+
+$$
+\log\tau(n)\le 2A-\left(\frac1{52}-o(1)\right)\frac{A}{\log\log A}.
+$$
+
+Stewart's Theorem 1.2 bounds $v_q(p^{q-1}-1)$, for large $q\ne p$,
+by $F(q)\log p$ where $F(q)=q\exp(-\log q/(52\log\log q))$. The threshold
+depends only on the number of distinct prime factors of the base, hence
+is absolute for prime $p$. In particular the exact balance gives
+$e_q\le (F(q)+2/\log q)A$. [Stewart, Theorem 1.2, equation (1.9) and
+the following specialization](https://doi.org/10.1007/s11511-013-0105-y)
+
+For the product estimate keep the sharper term $\log D_q/\log q$ in place of
+$2A/\log q$. For all $q$ above a fixed $q_0$ we have $F(q)\ge1$, so
+
+$$
+\log(e_q+1)\le \log(A+1)+\log F(q)+
+\frac{\log D_q}{(A+1)F(q)\log q}.
+$$
+
+All the error fractions sum to at most two since $D<R^2$. At each of the
+finitely many smaller primes the elementary bounds above give $e_q+1\ll_q
+A+1$ (indeed $C\ll A$ since $p+1\le p^2$). Summing gives
+
+$$
+\log\tau(n)\le A+k\log(A+1)-
+\frac1{52}\sum_{q\in S,\,q>q_0}\frac{\log q}{\log\log q}+O(1).
+$$
+
+Write $L=\log\log A$. If $k\log(A+1)\le A-A/\sqrt L$, this already gives
+more than the asserted saving. Otherwise $k\ge(1-o(1))A/\log A$. Since
+$\log(k!)\le A$ we also have $k=O(A/\log A)$ and
+$k\log(A+1)\le A+O(k\log\log A)=A+o(A/L)$, by
+$\log(k!)\ge k\log k-k$. The summand is eventually increasing, and
+the $i$th smallest prime base is at least $i$. Summing for
+$k/\log k\le i\le k$ yields a lower bound
+$(1-o(1))k\log k/\log\log k\ge(1-o(1))A/L$.
+This proves the claimed saving.

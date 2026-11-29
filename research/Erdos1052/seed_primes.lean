@@ -1,3 +1,4 @@
+import OMAReductions.R_Erdos1052_erdos_1052_R1
 import Mathlib.NumberTheory.LegendreSymbol.QuadraticReciprocity
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
@@ -36,6 +37,45 @@ theorem binary_return {a q e : ℕ} (hq : q.Prime) (qodd : q ≠ 2) (hd : q ∣ 
   change 8 ∣ q^e+1 at dv
   omega
 
+/-- After removing all primes in the binary successor, the other sources
+still supply the binary exponent, up to two units for each removed prime. -/
+theorem outside_return {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) :
+    n.factorization 2 + 1 ≤
+      (∑ p ∈ n.primeFactors.filter (fun p => ¬ p ∣ 2^(n.factorization 2)+1),
+        padicValNat 2 (p^n.factorization p+1)) +
+      2 * (n.primeFactors.filter (fun p => p ∣ 2^(n.factorization 2)+1)).card := by
+  classical
+  let S := n.primeFactors.filter (fun p => p ∣ 2^(n.factorization 2)+1)
+  let w := fun p : ℕ => padicValNat 2 (p^n.factorization p+1)
+  have full : n.primeFactors.sum w = n.factorization 2+1 := by
+    change (∑ p ∈ n.primeFactors, padicValNat 2 (p^n.factorization p+1)) = _
+    simp_rw [← Nat.factorization_def _ Nat.prime_two, add_comm (_ ^ _) 1]
+    rw [← Nat.factorization_prod_apply (by intros; omega),
+      OMA.R_Erdos1052_erdos_1052_R1.prod_eq_two_mul hn,
+      Nat.factorization_mul (by decide) hn.2.ne',Finsupp.add_apply,Nat.prime_two.factorization]
+    simp; omega
+  have bound : S.sum w ≤ S.sum (fun _ => 2) := by
+    apply Finset.sum_le_sum
+    intro p hp
+    obtain ⟨hp,hit⟩ := Finset.mem_filter.mp hp
+    have prime := (Nat.mem_primeFactors.mp hp).1
+    have odd : p ≠ 2 := by
+      rintro rfl
+      have ha := Nat.prime_two.factorization_pos_of_dvd hn.2.ne' (Nat.dvd_of_mem_primeFactors hp)
+      have hd := dvd_pow_self 2 ha.ne'
+      have := Nat.dvd_sub hit hd
+      simp at this
+    exact binary_return prime odd hit
+  rw [Finset.sum_const,smul_eq_mul,mul_comm] at bound
+  have split := Finset.sum_filter_add_sum_filter_not n.primeFactors
+    (fun p => p ∣ 2^(n.factorization 2)+1) w
+  change _ ≤ _ + 2*S.card
+  change S.sum w + _ = _ at split
+  rw [full] at split
+  dsimp only [w] at split bound
+  omega
+
 end OMA.SeedPrimes
 #print axioms OMA.SeedPrimes.not_seven
 #print axioms OMA.SeedPrimes.binary_return
+#print axioms OMA.SeedPrimes.outside_return
