@@ -30,6 +30,14 @@ when $H<1$. Here the sum over $i$ is geometric, and $\prod_{p\in J}(1-1/p)\ge1-H
 
 For Mersenne leaves $r=2^j-1\ge8191$, $j\ge13$ is odd. Below 8191 the only possibilities are $3,7,31,127$ since a Mersenne prime has prime exponent and $23\mid2^{11}-1$. The inverse of $C(r)$ is $1-2^{1-j}$. Summing $2^{1-j}$ over odd $j\ge13$ bounds the product of these large paths by $L=3072/3071$. The rough bound for all paths from 127 upwards is $(64/63)L$.
 
+For an arbitrary excess product $C$, the same forest gives a uniform error bound for truncating the component product. Let $U_X$ be the product of $x/(x+1)$ over odd components $x\le X$, and let $P=(1+2^{-a})/2$ be the full inverse odd abundancy. For integer $X\ge2$,
+$$
+ 0\le U_X-P\le\frac{2(\Omega(C)+\omega(C)+\lfloor\log_2(X+1)\rfloor)+4}{X+1}.
+$$
+Here $\Omega$ counts prime factors with multiplicity and $\omega$ counts distinct primes. Each leaf created by deleting edges consumes at least one occurrence at a prime of $J$. Across all odd successors these primes have total capacity at most $\Omega(C)+\omega(C)$: a raised seed contributes exactly its exponent increment to $Q$, and a raised nonseed contributes that increment plus one. Each such path and each Mersenne path starting at or below $X$ loses at most $2/(X+1)$ in inverse product beyond its first omitted vertex. The remaining Mersenne paths lose at most $\sum_{2^j>X+1}2/2^j<4/(X+1)$. Adding these losses bounds $U_X-P$ since $U_X\le1$. This estimate remains uniform when the bases of all the raised primes vary.
+
+The largest odd component is at most $\max(BC,C^2)$. An unraised simple nonseed prime has a larger supplier, so a largest component is a seed or a raised nonseed. A seed component is at most $BC$ and a raised nonseed $p$ contributes $p^{e_p-1}$ to $C$ with $e_p\ge2$. Since there are at most $a+1$ odd components, $n\le2^a\max(BC,C^2)^{a+1}$.
+
 ## Odd binary exponents
 
 Suppose $a$ is odd and $H$ is at most the claimed threshold. Then $3\mid B$ and $3\notin J$. If 3 is a leaf, its path stops at once, since it belongs to the seed. If the seed exponent of 3 exceeds one, there is no leaf of value 3. In either event the binary component and Mersenne paths contribute at most
@@ -62,6 +70,23 @@ $$
  v_q(B)=v_q(2^d+1)+v_q(a/d)
 $$
 then forces $q\mid a/d$, permitting the replacement $d\gets dq$. This continues for at most $\Omega(a/2^{v_2(a)})$ replacements before reaching a prime in $J$. Each selected $q$ is at most $2^d+1$, giving an effective bound on some raised prime in terms of $v_2(a)$ and the number of odd factors of $a$ counted with multiplicity. This reduction still allows both parameters to grow.
+
+## How often the reciprocal sum can be small
+
+For $Y\ge32768$, let $E_Y$ consist of binary exponents $a\ge10$ attained by at least one unitary perfect number with $H\le1/Y$. The upper natural density of $E_{32768}$ is **less than $109/2000$**, and
+$$
+ \overline{d}(E_Y) = O\!\left(\frac{\log\log Y}{\log Y}\right).
+$$
+The denominator for density here counts *all positive integer* exponents. The estimate gives no lower bound for how many exponents support any solutions.
+
+Every exponent in $E_Y$ is even. Below $Y$ all seed primes have their default exponent, and every seed prime $q\equiv2\pmod3$ has even valuation in $B$. Fix $t=v_2(a)\ge1$ and start at $d=2^t$. As long as $d\le z=\log_2(Y-2)$, choose the least prime $q\equiv2\pmod3$ with odd valuation in $2^d+1$. Such a prime exists and $q\le2^d+1<Y$. The divisor step forces $dq\mid a$. Each choice depends only on $d$, so every exponent in this stratum is divisible by the *same* final $d>z$. The loop ends since $d$ grows by a factor of at least three. For the at most $\lfloor\log_2 z\rfloor$ strata starting at $2^t\le z$, each contributes at most $A/z$ integers up to $A$. All larger strata together consist of multiples of $2^{\lfloor\log_2 z\rfloor+1}$ and also contribute at most $A/z$. This gives the claimed uniform bound.
+
+At $Y=32768$ take the successive pairs $(d,q)=(2,5),(10,41),(410,821)$ if $t=1$. Use $(4,17)$ for $t=2$, $(8,257)$ for $t=3$, and $(32,641)$ for $t=5$. In each pair $q$ divides $2^d+1$ exactly once, so each cited prime is forced into the remaining odd multiplier. An exponent of exact binary valuation $t$ divisible by a required $d=2^t u$ is an odd multiple of $d$, of density $1/(2d)$. Allow every exponent at $t=4$ and $t\ge6$. Summing the six contributions gives
+$$
+ \frac{1}{4\cdot5\cdot41\cdot821}+\frac1{8\cdot17}+\frac1{16\cdot257}
+ +\frac1{32}+\frac1{64\cdot641}+\frac1{64}<\frac{109}{2000}.
+$$
+The auxiliary divisibility step, the six finite valuation checks, and the final rational comparison are checked by Lean. [Valuation identity](residual_exponent_factors.lean) [Divisor and arithmetic certificates](squarefree_quotient.lean)
 
 ## Exact classification when $J$ is empty
 

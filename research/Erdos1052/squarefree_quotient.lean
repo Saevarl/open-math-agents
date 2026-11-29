@@ -1,5 +1,6 @@
 import Mathlib
 import support_cuts
+import residual_exponent_factors
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
 
 /-! Finite arithmetic checks for the path proof when the odd quotient is
@@ -168,6 +169,27 @@ theorem excluded_leaves :
     (2:ℚ) < (4/3)*(6/5)*(8/7)*(14/13)*(104/103)*(128/127) := by
   norm_num
 
+/-- A prime with odd valuation in a smaller seed must divide the exponent
+multiplier if its valuation in the final seed is even. -/
+theorem divisor_step {d k q : ℕ} (hp : q.Prime) (qo : Odd q) (ko : Odd k)
+    (hit : q ∣ 2^d+1) (initial : padicValNat q (2^d+1) % 2 = 1)
+    (finalParity : padicValNat q (2^(d*k)+1) % 2 = 0) : q ∣ k := by
+  by_contra h
+  rw [OMA.ResidualExponentFactors.layer_valuation hp qo hit ko,
+    padicValNat.eq_zero_of_not_dvd h,add_zero,initial] at finalParity
+  contradiction
+
+/-- Each pair (d,q) is a unit of demand for q in the seed at exponent d. -/
+theorem small_layers :
+    ∀ z ∈ ([(2,5),(10,41),(410,821),(4,17),(8,257),(32,641)] : List (ℕ × ℕ)),
+      z.2.Prime ∧ z.2 % 3 = 2 ∧ z.2 < 32768 ∧
+      z.2 ∣ 2^z.1+1 ∧ ¬z.2^2 ∣ 2^z.1+1 := by
+  decide +kernel
+
+theorem density_cap :
+    (1:ℚ)/(4*5*41*821) + 1/(8*17) + 1/(16*257) + 1/32 + 1/(64*641) + 1/64 < 109/2000 := by
+  norm_num
+
 end OMA.SquarefreeQuotient
 
 #print axioms OMA.SquarefreeQuotient.after127
@@ -179,3 +201,6 @@ end OMA.SquarefreeQuotient
 #print axioms OMA.SquarefreeQuotient.odd_caps
 #print axioms OMA.SquarefreeQuotient.eq_of_common_exponents
 #print axioms OMA.SquarefreeQuotient.eq_of_excessProduct
+#print axioms OMA.SquarefreeQuotient.divisor_step
+#print axioms OMA.SquarefreeQuotient.small_layers
+#print axioms OMA.SquarefreeQuotient.density_cap
