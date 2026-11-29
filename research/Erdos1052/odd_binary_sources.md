@@ -7,6 +7,8 @@ Write $a=v_2(n)$ and let $R$ consist of the odd primes $q$ for which $q^2\mid n$
 * If $3\nmid n$, then $H>5/27$ and at least twelve distinct odd primes are repeated. Even after deleting any eleven repeated odd primes, the sum of the reciprocals of the remaining repeated bases exceeds $1/1024$.
 * If 5 is the only repeated odd prime and $a$ is odd, its exponent is divisible by four and exceeds 283. More generally, for any number of repeated bases and odd $a$, if $e=v_5(n)$ is twice an odd integer, the repeated bases other than 5 have reciprocal sum greater than $2^{-38}$ for $e=2$ and greater than $1/512$ for $e\ge6$. [Proof and certificate](five_residual.md)
 
+For arbitrary parity and arbitrary 3-adic valuation, the repeated odd primes together with the prime divisors congruent to 2 modulo 3, excluding 2 and 3, obey a separate uniform reciprocal-sum bound. [Proof and checks](exceptional_mass.md)
+
 These conditions leave the finiteness of the full set open.
 
 ## The paths when 3 is unavailable as a parent

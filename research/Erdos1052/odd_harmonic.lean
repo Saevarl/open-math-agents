@@ -575,6 +575,161 @@ theorem odd_erase_one {n q : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     norm_num [OMA.SourceMass.credit, allowance, coefficient, squareProduct, pureBound, cutSeven,
       euler, reciprocal, twisted, OMA.SourceMass.signThree, Finset.filter_singleton]
 
+/-- Keep the primes other than 2 and 3 which either repeat or are 2 modulo 3. -/
+def exceptional (n : ℕ) : Finset ℕ :=
+  ((n.primeFactors.erase 2).erase 3).filter fun p ↦ 2 ≤ n.factorization p ∨ p%3=2
+
+theorem exceptional_bound {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (three : 3 ∈ n.primeFactors) (small : ∑ p ∈ exceptional n, (p:ℝ)⁻¹ < 3/7) :
+    (2:ℝ)*(1-7*(∑ p ∈ exceptional n, (p:ℝ)⁻¹)/3) ≤
+    (1+1/(2:ℝ)^n.factorization 2)*(1+((3:ℝ)^n.factorization 3)⁻¹)*(168/125) := by
+  classical
+  let E := exceptional n
+  let B := insert 3 E
+  let P := (n.primeFactors.erase 2).filter fun p ↦ p ∉ B
+  let H : ℝ := ∑ p ∈ E, (p:ℝ)⁻¹
+  change H < 3/7 at small
+  have ep {p} (hp : p ∈ E) : p ∈ n.primeFactors.erase 2 :=
+    Finset.mem_of_mem_erase (Finset.mem_filter.mp hp).1
+  have no3 : 3 ∉ E := fun hp ↦ Finset.notMem_erase 3 _ (Finset.mem_filter.mp hp).1
+  have bsub : B ⊆ n.primeFactors.erase 2 := by
+    intro p hp
+    rcases Finset.mem_insert.mp hp with rfl | mem
+    · exact Finset.mem_erase.mpr ⟨by decide,three⟩
+    · exact ep mem
+  have bp (p : ℕ) (hp : p ∈ B) : p.Prime :=
+    Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase (bsub hp))
+  have outside (p : ℕ) (pf : p ∈ n.primeFactors) (h2 : p≠2) (out : p∉B) :
+      n.factorization p=1 ∧ p%3=1 := by
+    have ne : p≠3 := fun eq ↦ out (Finset.mem_insert.mpr (Or.inl eq))
+    have em : p ∈ (n.primeFactors.erase 2).erase 3 :=
+      Finset.mem_erase.mpr ⟨ne,Finset.mem_erase.mpr ⟨h2,pf⟩⟩
+    have bad : ¬(2 ≤ n.factorization p ∨ p%3=2) :=
+      fun w ↦ out (Finset.mem_insert_of_mem (Finset.mem_filter.mpr ⟨em,w⟩ : p ∈ E))
+    have pos := (Nat.prime_of_mem_primeFactors pf).factorization_pos_of_dvd h.2.ne' (Nat.dvd_of_mem_primeFactors pf)
+    have nz : p%3≠0 := by
+      intro z
+      exact ne (((Nat.dvd_prime (Nat.prime_of_mem_primeFactors pf)).mp
+        (Nat.dvd_of_mod_eq_zero z)).resolve_left (by decide) |>.symm)
+    omega
+  let K := ∏ p ∈ B, p^n.factorization p
+  let K' := ∏ p ∈ B, (1+p^n.factorization p)
+  have eqB : (n.primeFactors.erase 2).filter (fun p ↦ p∈B) = B := by
+    ext p
+    exact ⟨fun hp ↦ (Finset.mem_filter.mp hp).2,fun hp ↦ Finset.mem_filter.mpr ⟨bsub hp,hp⟩⟩
+  have bal := kernel_balance (N:=B) h (two_dvd_of_isUnitaryPerfect h)
+    (fun p pf ne out ↦ (outside p pf ne out).1)
+  rw [eqB] at bal
+  have pos : 0<K := Finset.prod_pos fun p hp ↦ pow_pos (bp p hp).pos _
+  have factors (p) (pr : p.Prime) (hd : p ∣ K) : p∈B := by
+    obtain ⟨q,hq,div⟩ := (Prime.dvd_finsetProd_iff pr.prime _).mp hd
+    rwa [(Nat.prime_dvd_prime_iff_eq pr (bp q hq)).mp (pr.dvd_of_dvd_pow div)]
+  have pm {p} (hp : p∈P) := (Finset.mem_filter.mp hp).1
+  have pd {p} (hp : p∈P) := (Finset.mem_filter.mp hp).2
+  have pr (p) (hp : p∈P) : p.Prime ∧ p≠2 :=
+    ⟨Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase (pm hp)),Finset.ne_of_mem_erase (pm hp)⟩
+  have budget : WeightedBudget B (fun p ↦ (OMA.OddPathWeights.weight (fun _ ↦ true) 0 p : ℝ))
+      ((1-H)/(1-7*H/3)) := by
+    intro T tp _ src nm
+    have source (p) (hp : p ∈ T) : 2 ∣ p+1 ∧ p%3=1 ∧
+        ∀ q, q.Prime → q≠2 → q ∣ p+1 → q ∈ E := by
+      obtain ⟨tw,res,div⟩ := src p hp
+      refine ⟨tw,res,fun q pq ne hd ↦ ?_⟩
+      rcases Finset.mem_insert.mp (div q pq ne hd) with rfl | mem
+      · omega
+      · exact mem
+    have u := OMA.SourceMass.nonMersenne_path_product no3
+      (fun p hp ↦ bp p (Finset.mem_insert_of_mem hp)) (fun p hp ↦ (tp p hp).one_lt)
+      source nm (H:=H) rfl small
+    simpa [OMA.OddPathWeights.weight,OMA.OddPathWeights.basic,Rat.cast_div] using u
+  have core := leaf_bound (three:=false) (s:=false) (P:=P) (K':=K') pr
+    (by simp) (fun p hp ↦ Or.inr ((outside p (Finset.mem_of_mem_erase (pm hp)) (pr p hp).2 (pd hp)).2))
+    (fun hp ↦ False.elim ((pd hp) (Finset.mem_insert_self ..))) factors pos bal
+    (fun _ hp ↦ pd hp) (live:=fun _ ↦ true) (by simp) 0 budget
+  have ratio : (K':ℝ)/K = ∏ p ∈ B, (1+((p:ℝ)^n.factorization p)⁻¹) := by
+    dsimp [K,K']
+    push_cast
+    rw [← Finset.prod_div_distrib]
+    apply Finset.prod_congr rfl
+    intro p hp
+    have pp : (0:ℝ)<p := by exact_mod_cast (bp p hp).pos
+    field_simp; ring
+  rw [ratio,show B=insert 3 E from rfl,Finset.prod_insert no3] at core
+  norm_num only [pureBound,cutSeven,reduceIte, Bool.false_eq_true,if_false,
+    Nat.cast_ofNat,mul_one] at core
+  have ed (p) (hp : p∈E) : p.Prime := bp p (Finset.mem_insert_of_mem hp)
+  have nonneg : 0 ≤ H := Finset.sum_nonneg fun _ _ ↦ by positivity
+  have ub : ∏ p ∈ E, (1+((p:ℝ)^n.factorization p)⁻¹) ≤ (1-H)⁻¹ := by
+    apply le_trans _ (OMA.SourceMass.inverse_budget E (fun p ↦ (p:ℝ)⁻¹) (fun p hp ↦
+      ⟨by positivity, (inv_lt_one_of_one_lt₀ (by exact_mod_cast (ed p hp).one_lt)).le⟩) (by change H<1; linarith))
+    apply Finset.prod_le_prod (fun _ _ ↦ by positivity)
+    intro p hp
+    have pp : (1:ℝ)<p := by exact_mod_cast (ed p hp).one_lt
+    have exp := (ed p hp).factorization_pos_of_dvd h.2.ne' (Nat.dvd_of_mem_primeFactors (Finset.mem_of_mem_erase (ep hp)))
+    have powle : (p:ℝ) ≤ (p:ℝ)^n.factorization p := by
+      simpa using (pow_le_pow_right₀ pp.le (by omega : 1 ≤ n.factorization p))
+    have invle := inv_anti₀ (by linarith : (0:ℝ)<p) powle
+    have lt := inv_lt_one_of_one_lt₀ pp
+    apply (add_le_add_right invle (1:ℝ)).trans
+    rw [le_inv_comm₀ (by positivity) (by linarith)]
+    rw [← one_div (1+(p:ℝ)⁻¹)]
+    apply (le_div_iff₀ (by positivity : (0:ℝ)<1+(p:ℝ)⁻¹)).mpr
+    nlinarith [sq_nonneg ((p:ℝ)⁻¹)]
+  have posH : 0 < 1-7*H/3 := by linarith
+  have posD : 0 < 1-H := by linarith
+  have major := mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ub (by positivity :
+      (0:ℝ) ≤ 1+((3:ℝ)^n.factorization 3)⁻¹)) (by positivity :
+      (0:ℝ) ≤ 1+1/(2:ℝ)^n.factorization 2)) (show (0:ℝ) ≤ 168/125*((1-H)/(1-7*H/3)) by positivity)
+  have upper := core.trans major
+  change (2:ℝ)*(1-7*H/3) ≤ _
+  apply (le_div_iff₀ posH).mp
+  refine upper.trans_eq ?_
+  rw [div_eq_mul_inv (1-H),div_eq_mul_inv _ (1-7*H/3)]
+  ring_nf
+  field_simp [ne_of_gt posD]; ring
+
+private theorem exceptional_barrier {n e : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (three : 3 ∈ n.primeFactors) (he : e ≤ n.factorization 3)
+    (ha : 7 ≤ padicValNat 2 n) {d : ℝ} (hd : d<3/7)
+    (gap : (1+1/(2:ℝ)^7)*(1+((3:ℝ)^e)⁻¹)*(168/125) < 2*(1-7*d/3)) :
+    d < ∑ p ∈ exceptional n, (p:ℝ)⁻¹ := by
+  by_contra! small
+  have u := exceptional_bound h three (small.trans_lt hd)
+  rw [←Nat.factorization_def n Nat.prime_two] at ha
+  have ae := one_div_le_one_div_of_le (by positivity : (0:ℝ)<2^7)
+    (pow_le_pow_right₀ (by norm_num : (1:ℝ)≤2) ha)
+  have ee := inv_anti₀ (by positivity : (0:ℝ)<3^e) (pow_le_pow_right₀ (by norm_num : (1:ℝ)≤3) he)
+  have major := mul_le_mul_of_nonneg_right
+    (mul_le_mul (add_le_add_left ae 1) (add_le_add_left ee 1) (by positivity) (by positivity))
+    (by norm_num : (0:ℝ)≤168/125)
+  linarith
+
+theorem repeated_three_mass {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (e : 2 ≤ n.factorization 3) (a : 7 ≤ padicValNat 2 n) :
+    1/10 < ∑ p ∈ exceptional n, (p:ℝ)⁻¹ := by
+  have three : 3 ∈ n.primeFactors := by
+    rw [← Nat.support_factorization, Finsupp.mem_support_iff]
+    omega
+  exact exceptional_barrier h three e a (by norm_num) (by norm_num)
+
+theorem universal_exceptional_mass {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (a : 7 ≤ padicValNat 2 n) : 1/25 < ∑ p ∈ exceptional n, (p:ℝ)⁻¹ := by
+  by_cases hd : 3 ∣ n
+  · have pf := Nat.mem_primeFactors.mpr ⟨Nat.prime_three,hd,h.2.ne'⟩
+    exact exceptional_barrier h pf (Nat.prime_three.factorization_pos_of_dvd h.2.ne' hd) a
+      (by norm_num) (by norm_num)
+  · have sub : bases n ⊆ exceptional n := by
+      intro p hp
+      obtain ⟨em,ex⟩ := Finset.mem_filter.mp hp
+      have ne : p≠3 := fun eq ↦ hd (eq ▸ Nat.dvd_of_mem_primeFactors (Finset.mem_of_mem_erase em))
+      exact Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨ne,em⟩,Or.inl ex⟩
+    have lower := missing_three h hd
+    have le := Finset.sum_le_sum_of_subset_of_nonneg (f:=fun p : ℕ ↦ (p:ℝ)⁻¹) sub
+      (fun _ _ _ ↦ by positivity)
+    unfold harmonic at lower
+    linarith
+
 end OMA.OddHarmonic
 
 #print axioms OMA.OddHarmonic.odd_at_seven
@@ -590,3 +745,7 @@ end OMA.OddHarmonic
 #print axioms OMA.OddHarmonic.odd_erase_one
 
 #print axioms OMA.OddHarmonic.odd_cutoff_certificate
+
+#print axioms OMA.OddHarmonic.exceptional_bound
+#print axioms OMA.OddHarmonic.repeated_three_mass
+#print axioms OMA.OddHarmonic.universal_exceptional_mass
