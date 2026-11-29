@@ -8,7 +8,7 @@ for an integer $D\ge1$. In particular, $H_1$ counts the odd primes occurring to 
 
 For every fixed odd prime $l$ the following holds with a constant depending only on $l$:
 $$
- H\le lH_1+(l-1)\log\log(3+v_l(n))+O_l(1). \tag{1}
+ H\le lH_1+\log\log(3+v_l(n))+O_l(1). \tag{1}
 $$
 Thus along any sequence with $H\to\infty$ and bounded $H_1$, the exponent of *every* fixed odd prime tends to infinity. This includes the prime 3, regardless of whether one initially assumes it divides $n$.
 
@@ -19,7 +19,7 @@ $$
 $$
 Then
 $$
- H\le (1+\rho^{-1})H_D+\rho^{-1}\log\log(3+V)+O_{D,l_0,\dots,l_{D-1}}(1). \tag{2}
+ H\le (1+\rho^{-1})H_D+\log\log(3+V)+O_{D,l_0,\dots,l_{D-1}}(1). \tag{2}
 $$
 For example, if $H\to\infty$ and $H_D$ is bounded, then the largest valuation among *any* $D$ fixed distinct primes congruent to 1 modulo $2^D$ tends to infinity. The assertions give necessary conditions on a hypothetical unbounded family. They do not give an upper bound on its binary exponent.
 
@@ -33,10 +33,10 @@ For $D=1$ this is the familiar class $-1\bmod l_0$ among odd primes. [Williams, 
 
 Among the members of $\mathcal C\cap S$ with $2^D\nmid e_r$ there are at most $V$ primes. For such $r$, put $d=v_2(e_r)<D$. Then $l_d\mid r^{2^d}+1\mid r^{e_r}+1$. The product of all the unitary successors is $2n$, so the members assigned to $l_d$ are at most $v_{l_d}(n)$ in number. This counting step is formalized in [valuation_sieve.lean](valuation_sieve.lean). Related uses of exponent budgets and progressions in the ordinary odd-perfect-number problem appear in [Fletcher, Nielsen and Ochem](https://mathdept.byu.edu/~pace/OPNSieves_web.pdf).
 
-The reciprocal sum of any $V$ distinct primes is at most $\log\log(3+V)+O(1)$. Indeed the primes up to $\max(3,V)$ satisfy Mertens' estimate and the others contribute at most 1. Thus
+The exceptions lie in $\mathcal C$ itself. Any $V$ distinct primes of $\mathcal C$ have reciprocal sum at most $\rho\log\log(3+V)+O_{D,l_0,\ldots,l_{D-1}}(1)$. For primes up to $\max(3,V)$ use Mertens in these specific progressions. The at most $V$ larger ones contribute at most 1. Thus
 $$
  \sum_{r\in\mathcal C\cap S}1/r\le A+O(1),
- \qquad A=H_D+\log\log(3+V). \tag{3}
+ \qquad A=H_D+\rho\log\log(3+V). \tag{3}
 $$
 
 ## Sieving each remaining exponent class
@@ -64,13 +64,13 @@ The [simultaneous approximation construction](local_approximation.md) tests the 
 
 Order the odd prime powers $p^{e_p}\parallel n$ by their **values**, and let $Q_j$ be the $j$th one when it exists. For every fixed $j,D$ and choice of the witness primes above,
 $$
- \log Q_j\ll_{j,D,l_0,\ldots,l_{D-1}} e^{H_D/\rho}\bigl(\log(3+V)\bigr)^{1/\rho}. \tag{5}
+ \log Q_j\ll_{j,D,l_0,\ldots,l_{D-1}} e^{H_D/\rho}\log(3+V). \tag{5}
 $$
 For one odd prime $l$ this gives
 $$
- \log Q_j\ll_{j,l} e^{(l-1)H_1}\bigl(\log(3+v_l(n))\bigr)^{l-1}.
+ \log Q_j\ll_{j,l} e^{(l-1)H_1}\log(3+v_l(n)).
 $$
-In particular, if all odd exponents are odd and $v_3(n)$ is bounded, then $Q_j$ has a uniform bound for every fixed $j$. The same conclusion holds if every odd prime exponent is at most a fixed $E$, allowing all parities. For this case choose $2^D>E$ and any fixed system of witnesses. Then $H_D=0$ and $V\le DE$. Neither conclusion requires a bound for the exponent of 2.
+For fixed $j,D$ and bounded $H_D$, each $Q_j$ is therefore at most a fixed power of $3+V$. In particular, if all odd exponents are odd and $v_3(n)$ is bounded, then $Q_j$ has a uniform bound for every fixed $j$. The same conclusion holds if every odd prime exponent is at most a fixed $E$, allowing all parities. For this case choose $2^D>E$ and any fixed system of witnesses. Then $H_D=0$ and $V\le DE$. Neither conclusion requires a bound for the exponent of 2.
 
 To prove (5), discard the first $j-1$ components. Uniformly for all sufficiently large binary exponents, the remaining odd components contribute at least $\delta_j>0$ to the log of unitary abundancy. Indeed, the possible products of at most $j-1$ factors from the compact set $\{1\}\cup\{1+1/t:t\ge3\text{ odd}\}$ form a compact set missing 2. A product with at least two nontrivial factors has numerator divisible by 4 and odd denominator, while a product with at most one is at most $4/3$. The full odd product tends to 2 as the binary exponent increases. Bounded binary exponents give only finitely many unitary perfect numbers and are absorbed by increasing the constant. [Proof of the compact gap and the fixed-exponent finiteness reference](small_odd_prime_factors.md)
 

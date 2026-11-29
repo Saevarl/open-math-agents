@@ -91,3 +91,14 @@ $$
  \ \le\sum_{q\mid n,\ q>f(t),\ q\equiv1\bmod b}e_q. \tag{9}
 $$
 Include $p=2$ with $e_2=a$ on the left. Indeed $p^{e_p}+1$ is the product of $\Phi_{2d}(p,1)$ over the divisors $d$ with odd quotient. For each selected factor Stewart supplies a prime $q>f(d)\ge f(t)$. His threshold depends only on $\omega(p)$ and the discriminant of $\mathbb Q(p)$, hence is uniform over prime bases. This $q>2d$ does not divide the cyclotomic index, so the order of $p$ modulo $q$ equals $2d$. Thus $q\equiv1\pmod b$. The product of the chosen primes with multiplicity divides the full product of successors $2n$. This gives (9). The same argument gives a weighted bound with $\log f(d)$ per selected divisor on the left and $e_q\log q$ on the right. [Stewart, Theorem 1.1 and the primitive-divisor criterion](https://uwaterloo.ca/pure-mathematics/sites/default/files/uploads/documents/s11511-013-0105-y.pdf)
+
+## A polynomial lower bound on every fixed valuation
+
+Suppose at least $\eta a$ of the binary valuation is supplied by odd-exponent sources through $x=C a\log a$, for fixed $C,\eta>0$, and that $H_1=\sum_{2<p\mid n,\ 2\mid e_p}1/p\le H_*$ uniformly. Then for **every** fixed odd prime $l$ there is $c=c(C,\eta,H_*,l)>0$ such that $v_l(n)\ge a^c$ for all sufficiently large $a$ in the family. The threshold and the exponent may depend on $l$.
+
+Indeed the high binary levels beyond a sufficiently large fixed $J$ cost less than $\eta a/2$ by the Brun–Titchmarsh tail. Thus at least $\eta a/(2J)$ distinct odd-exponent source primes lie below $x$. Use the $D=1$ sieve with $\rho=1/(l-1)$. The crucial saving is that the at most $v_l(n)$ exceptional primes in $-1\bmod l$ have total reciprocal mass at most $\rho\log\log(3+v_l(n))+O_l(1)$, because they lie in that same progression. The [counting bound before partial summation](valuation_sieve.md#sieving-each-remaining-exponent-class) gives
+$$
+ a\ll e^{H_*}\bigl(\log(3+v_l(n))\bigr)^\rho
+ \frac{x}{(\log x)^{1+\rho}}.
+$$
+Substitute $x=C a\log a$ to get $\log(3+v_l(n))\gg\log a$ and reduce the exponent slightly to absorb the additive 3. These bounds cover all fixed primes simultaneously in the sense of their individual eventual statements. They do not assert a common threshold for infinitely many primes.
