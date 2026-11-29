@@ -212,6 +212,58 @@ theorem finite_endpoint_prefix {r p s : ℕ} (chain : Chain r p s) {h : ℕ} (hl
     rw [hj,bits_add,bits_step hk (le_refl k) step,Nat.sub_self,pow_zero,one_mul]
     exact ih (by omega)
 
+/-- Every normalized terminal is in its root cell. Every odd ceiling at every
+dyadic scale is prime, including scales after the terminal. -/
+theorem finite_endpoint_rat {r p s : ℕ} (ch : Chain r p s) :
+    let x := (p:ℚ)/2^s
+    0 < x ∧ (r:ℚ)-1 < x ∧ x ≤ r ∧
+      ∀ t c : ℕ, (c:ℚ)-1 < 2^t*x → 2^t*x ≤ c → Odd c → c.Prime := by
+  dsimp only
+  have base : ((r:ℚ)-1)*2^s ≤ (p:ℚ)-1 ∧
+      (p:ℚ) ≤ (r:ℚ)*2^s ∧ 0 < p := by
+    induction ch with
+    | root hp ho => simp [hp.pos]
+    | @append p s prev q k hk step hq ho ih =>
+      have eqn : (q:ℚ)+1 = 2^k*(p:ℚ) := by exact_mod_cast step
+      have two : (2:ℚ) ≤ 2^k := by exact_mod_cast Nat.le_self_pow hk.ne' 2
+      rw [pow_add]
+      obtain ⟨hl,hh,_⟩ := ih
+      refine ⟨?_,?_,hq.pos⟩
+      · nlinarith [mul_le_mul_of_nonneg_right hl (by positivity : (0:ℚ) ≤ 2^k)]
+      · nlinarith [mul_le_mul_of_nonneg_right hh (by positivity : (0:ℚ) ≤ 2^k)]
+  refine ⟨by have := base.2.2; positivity, (lt_div_iff₀ (by positivity)).mpr (by linarith [base.1]),
+    (div_le_iff₀ (by positivity)).mpr base.2.1, ?_⟩
+  intro t c lo hi ho
+  by_cases ht : t ≤ s
+  · obtain ⟨j,hj⟩ := Nat.exists_eq_add_of_le ht
+    have eqn : (2:ℚ)^t*((p:ℚ)/2^s) = (p:ℚ)/2^j := by rw [hj,pow_add]; field_simp
+    rw [eqn,lt_div_iff₀ (by positivity)] at lo
+    rw [eqn,div_le_iff₀ (by positivity)] at hi
+    have hc : 1 ≤ c := by
+      by_contra! h
+      simp [Nat.eq_zero_of_le_zero (by omega : c ≤ 0)] at hi
+      exact base.2.2.ne' hi
+    have l : (c-1)*2^j < p := by
+      exact_mod_cast (show ((c-1:ℕ):ℚ)*2^j < p by rw [Nat.cast_sub hc]; exact lo)
+    have h : p ≤ c*2^j := by exact_mod_cast hi
+    have eqc : (p-1)/2^j+1 = c := by
+      have := base.2.2
+      rw [Nat.div_eq_of_lt_le (show (c-1)*2^j ≤ p-1 by omega)
+        (show p-1 < (c-1+1)*2^j by rw [Nat.sub_add_cancel hc]; omega),
+        Nat.sub_add_cancel hc]
+    have z := finite_endpoint_prefix ch (show j ≤ s by omega)
+    rw [eqc] at z
+    exact z.resolve_left (Nat.not_even_iff_odd.mpr ho)
+  · obtain ⟨j,hj⟩ := Nat.exists_eq_add_of_le (by omega : s ≤ t)
+    have hjpos : j ≠ 0 := by omega
+    have eqn : (2:ℚ)^t*((p:ℚ)/2^s) = ((2^j*p:ℕ):ℚ) := by
+      rw [hj,pow_add]; push_cast; field_simp
+    rw [eqn] at lo hi
+    have l : c < 2^j*p+1 := by exact_mod_cast (show (c:ℚ)<((2^j*p:ℕ):ℚ)+1 by linarith)
+    have h : 2^j*p ≤ c := by exact_mod_cast hi
+    have eqc : c=2^j*p := by omega
+    exact ((Nat.not_even_iff_odd.mpr ho) (eqc ▸ (even_two.pow_of_ne_zero hjpos).mul_right p)).elim
+
 open Filter Topology
 
 /-- The normalized primes converge, and the limit cannot be a ratio of positive naturals. -/
@@ -305,3 +357,5 @@ end OMA.OneChain
 #print axioms OMA.OneChain.exists_odd_composite_upper
 
 #print axioms OMA.OneChain.finite_endpoint_prefix
+
+#print axioms OMA.OneChain.finite_endpoint_rat

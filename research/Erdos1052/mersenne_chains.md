@@ -30,6 +30,12 @@ $$
 
 The search visits 9,214 boxes. The deepest box needing subdivision is at depth 142. Every box is excluded, proving the bound. For the reciprocal consequence use $(1+2^{-32})^2<1+2^{-30}$ and $\log(1+1/Q)\le1/Q$.
 
+## Lean replay of the product gap
+
+The [Lean theorem](mersenne_gap.lean) accumulates the factor $1+1/p$ at each prime of an arbitrary finite chain. It proves the large-root product bound by induction and covers all subsets of the eight small roots by checked interval subdivision. The [checker](dyadic_boxes.lean) verifies a proper divisor whenever an odd ceiling is discarded. The generated proof also gives the bound on the uncovered odd product at $a\ge32$, in arbitrary chain order. Both theorems use the standard axioms `propext`, `Classical.choice` and `Quot.sound`.
+
+Generate a standalone source file with `python3 mersenne_gap_certificate.py > MersenneGap.lean`. In the pinned Mathlib environment, run `lake env lean MersenneGap.lean`. The generator uses GNU factor to find divisor witnesses, which Lean checks by integer arithmetic. [Certificate generator](mersenne_gap_certificate.py)
+
 ## Consequence for the odd parts of shifted primes
 
 In a unitary perfect number, make an edge $q\to p$ between simple odd prime components when the odd part of $p+1$ equals the prime $q$. A vertex has at most one incoming edge by definition. It has at most one outgoing edge because two such successors would give $q^2\mid\sigma^*(n)=2n$ while $q$ occurs to exponent one. The edges strictly increase, so all simple odd components are partitioned into chains.
@@ -43,7 +49,7 @@ $$
  +\sum_{p\in B}\frac{2}{p-1},
 $$
 
-where $q$ ranges over primes. Thus large binary exponent forces a positive combined contribution from repeated odd components and from simple primes whose shifted odd parts have the stated factorization. The interval exhaustion is an exact Python computation. The single-chain prefix restriction used by it has a Lean proof. The inequality leaves open whether all possible supports satisfy a uniform upper bound on $a$.
+where $q$ ranges over primes. Thus large binary exponent forces a positive combined contribution from repeated odd components and from simple primes whose shifted odd parts have the stated factorization. The product gap used here has a complete Lean proof. The graph decomposition and logarithmic consequence are written arguments. The inequality leaves open whether all possible supports satisfy a uniform upper bound on $a$.
 
 ## Classification with one exceptional odd component
 
@@ -70,3 +76,10 @@ $$
 where $\operatorname{odd}(z)$ removes all powers of 2 from $z$. In particular $Q\mid 2^a+1$ by coprimality. For $1\le a\le64$ there are only 21 candidate pairs $(a,Q)$. The integer $(2^a+1)\operatorname{odd}(Q+1)/Q$ must be squarefree and determines all the terminal primes. Starting at a terminal prime $p$, the predecessor must be $\operatorname{odd}(p+1)$ until it equals 1 at a root. Reject any composite predecessor, reused prime, or occurrence of $q$, then check the exact unitary abundancy equality. The [replay](mersenne_one_exception.py) excludes all 21 pairs. It verifies every proposed factorization by multiplication and every prime factor recursively by a multiplicative order certificate.
 
 Consequently **every unitary perfect number with exactly one repeated odd prime base $q$ has a simple odd component $p$ for which the odd part of $p+1$ is composite or equals $q$**. In the absence of such a component, the canonical chains constructed above all start at Mersenne primes, and the classification gives only squarefree odd parts. The classification uses the written reduction and exact arithmetic replay.
+
+
+## Two bounded repeated components when all simple components lie on these chains
+
+The high-exponent calculation above gives a further bound even when other components remain. Select any disjoint Mersenne-rooted chains and any one proper odd prime-power component $Q_0$ outside them. If $R$ is the binary factor times the product of every other uncovered odd factor, then $R>1+2^{-65}$. Indeed, if $R$ were smaller or equal, the first product gap would force $Q_0<2^{31}$. The same 6,547 intervals would then exclude the configuration, since they use only $1\le R\le1+2^{-65}$. Thus, at $a\ge67$, the remaining odd factors alone have product greater than $1+2^{-67}$.
+
+Suppose now that **all** simple odd components lie on disjoint Mersenne-rooted chains and $a\ge67$. There must be at least two proper odd prime-power components. The smallest has value at most $2^{68}$ and the second-smallest has value at most $2^{138}$. To see this, if a collection of distinct-base proper powers all exceed $K^2$, the bases at most $K$ contribute at most $K/K^2$ to the reciprocal sum. The larger bases contribute at most $\sum_{j>K}j^{-2}\le1/K$ by telescoping $1/(j(j-1))$. Hence the total is at most $2/K$. The first product gap gives a reciprocal sum greater than $\log(1+2^{-32})>2^{-33}$, contradicting this bound with $K=2^{34}$. After setting aside the smallest power, use $\log(1+2^{-67})>2^{-68}$ and $K=2^{69}$. The bound on the second component uses the Python-checked one-exception interval calculation.
