@@ -32,6 +32,17 @@ def initial_mass(prime):
     return Fraction(numerator, scale)
 
 
+def semigroup_mass(prime):
+    limit = M // 2
+    allowed = bytearray(b"\x01") * (limit + 1)
+    for p in range(3, limit + 1, 4):
+        if prime[p]:
+            allowed[p::p] = bytes(limit // p)
+    scale = 10**12
+    numerator = sum((scale + 2*b - 1) // (2*b) for b in range(1, limit + 1, 2) if allowed[b])
+    return Fraction(numerator, scale)
+
+
 def sieve_denominators():
     smallest = array("I", range(Q + 1))
     for p in range(3, isqrt(Q) + 1, 2):
@@ -95,19 +106,13 @@ def check_analytic_constants():
     assert Fraction(69, 100) < log_lower(Fraction(2)) and log_upper(2) < Fraction(694, 1000)
     assert log_upper(3) < Fraction(11, 10)
     assert log_lower(Fraction(512, 257)) > Fraction(17, 25)
-    exceptional_limit = Fraction(1, 65536)
-    assert 6 * exceptional_limit < log_lower(Fraction(2))
-    assert 24 * log_lower(Fraction(2)) > 16 and 1 + 24 * log_upper(2) < 18
-    assert 16 / Fraction(8) >= Fraction(13, 10)
-    assert Fraction(32, 3)**2 * 8**3 < 256**2
-    assert 18 + 2 + 128 < 150
-    assert Fraction(17, 25) + 301 * exceptional_limit < log_lower(Fraction(512, 257))
     assert Fraction(18, 17)**8 < Fraction(8, 5)
 
 
 def main():
     check_analytic_constants()
-    initial = initial_mass(primes_through(M + 1))
+    prime = primes_through(M + 1)
+    initial = initial_mass(prime)
     lower = sieve_denominators()
     coefficient = Fraction(1, 8) + Fraction(1, 256) + Fraction(1, M)
     middle = coefficient * Fraction(694, 1000) * sum(1 / lower[k // 2 - 4] for k in range(23, 48))
@@ -119,6 +124,17 @@ def main():
     assert initial <= Fraction(144133775322, 10**12)
     assert middle < Fraction(144, 1000) and tail < Fraction(390, 1000)
     assert total < Fraction(17, 25)
+    assert total < Fraction(677673, 10**6)
+    assert semigroup_mass(prime) < Fraction(132, 100)
+    omission = 1 / (1 - Fraction(6, 300))
+    enlarged_coefficient = coefficient + Fraction(1, 8)
+    sifted_mass = omission * (Fraction(132, 100) + enlarged_coefficient / coefficient * Fraction(534, 1000))
+    sifted_mass += Fraction(1, 8 * isqrt(M))
+    assert sifted_mass < Fraction(2421, 1000)
+    combined = Fraction(677673, 10**6) + (1 + Fraction(600, 599) * sifted_mass) / 300
+    z = Fraction(255, 769)
+    assert combined < 2 * (z + z**3 / 3 + z**5 / 5)
+    print("Mixed-support log upper bound at reciprocal sum 1/300:", float(combined))
     print("Lower bounds for G at powers of two:", [lower[j] for j in range(7, 21)])
     print("Certified rational upper bound:", total)
     print("Decimal approximation:", float(total))

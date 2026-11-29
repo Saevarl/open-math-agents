@@ -72,31 +72,40 @@ For $a<8$ each odd component contributes exactly one factor of 2 to its successo
 
 ## A uniform bound when primes 3 modulo 4 are present
 
-In fact, if $E=\{q:q\mid n,\ q\text{ prime},\ q\equiv3\pmod4\}$, then
+Let $E$ be the set of prime divisors of $n$ that are 3 modulo 4. I obtain
 $$
-                    s=\sum_{q\in E}\frac1q>\frac1{65536}.
+                    s=\sum_{q\in E}\frac1q>\frac1{300}.
 $$
-This holds for all exponents of the odd prime factors. Suppose to the contrary that $s\le 1/65536$. Delete the primes in $E$ from the sieve defining $G$ and denote the resulting denominator by $G_E$. Splitting each squarefree modulus into its part supported on $E$ and its coprime part, and extending the sum over the former to all its possible divisors, gives
+Suppose $s\le1/300$, so each $q\in E$ is at least 300. Put $F=50/49$. Delete the primes in $E$ from the sieve defining $G$, and denote the resulting denominator by $G_E$. Splitting each squarefree modulus into its part supported on $E$ and its coprime part, and extending the sum over the former to all its possible divisors, gives
 $$
- G(y)\le G_E(y)\prod_{q\in E}(1-2/q)^{-1}\le 2G_E(y).
+ G(y)\le G_E(y)\prod_{q\in E}(1-2/q)^{-1}\le F G_E(y).
 $$
-Indeed $-\log(1-2/q)\le 2/(q-2)\le6/q$, and $6s<\log 2$.
+Indeed $-\log(1-2/q)\le 2/(q-2)\le6/q$, and $\exp(6s)\le(1-6s)^{-1}\le F$.
 
-Fix $q\in E$. Consider the positive integers $k$ such that $qk-1$ is prime and every prime divisor of $k$ that is 3 modulo 4 belongs to $E$. Their reciprocal sum is less than 150, uniformly in $q,E$. To see this, let $D(x)$ count these integers up to $x$ and put $Q=x^{1/4}$. For $k>Q$ every odd prime $l\le Q$ outside $E$ excludes the class $k=q^{-1}\pmod l$, since $qk-1>Q$. Those $l\equiv3\pmod4$ also exclude $k=0\pmod l$. Thus for $x\ge X=2^{24}$, the same arithmetic large sieve gives
+Fix $q\in E$. Let $D_q$ consist of positive integers $k\equiv2\pmod4$ such that $qk-1$ is prime and every prime divisor of $k$ that is 3 modulo 4 belongs to $E$. To bound $\sum_{k\in D_q}1/k$ up to $M=2^{23}$, write $k=2bc$, where all prime factors of $b$ are 1 modulo 4 and all prime factors of $c$ are in $E$. The certificate sieves the possible $b$ and obtains
 $$
- D(x)\le Q+(x+Q^2+1)/G_E(Q)
-       \le x^{1/4}+256x/(\log x)^{3/2}.
+ \sum_{b\le M/2}\frac{1}{2b}<1.32
 $$
-Here $\log x\ge16$, so $\log Q-1.3\ge(\log x)/8$, and $x+Q^2+1\le2x$. Up to $X$ the harmonic sum is at most $1+\log X<18$. Above $X$, integrate the displayed bound against $dx/x^2$. The first term integrates to less than 2 and the second to $512/\sqrt{\log X}\le128$. This gives the claimed uniform bound.
+over the indicated semigroup. Summing $1/c$ over all possible $c$ costs a factor at most $\prod_{q\in E}(1-1/q)^{-1}\le F$.
 
-For a component $p^{e_p}$ with $p\equiv1\pmod4$, the weight already counted in the estimate below 0.68 is $1/p$ on $A$ and $1/p^2$ off $A$. It suffices to add weight for primes outside $A$ with $e_p=1$. Every such prime has an exceptional divisor $q\in E$ of $p+1$. Indeed, this is part of the definition when $p\equiv1\pmod8$, and follows from $(p+1)/2\equiv3\pmod4$ otherwise. All odd factors of $p+1$ divide $n$ by the balance equation. Writing $p=qk-1$ puts $k$ in the preceding sieve, with $1/p\le 2/(qk)$. The sum of additional weights over these primes is at most $300s$, allowing repetitions in the upper bound. The primes in $E$ themselves contribute at most $s$. Consequently
+For $x\ge M$, write $Q=\sqrt x/16$. To count $M<k\le x$, first allow $Q$ integers with $k\le Q$. For the rest, every odd prime $l\le Q$ outside $E$ excludes the class $k=q^{-1}\pmod l$ because $qk-1>Q$. Those $l\equiv3\pmod4$ also exclude $k=0\pmod l$. In the variable $j=(k-2)/4$ these are distinct forbidden classes and the interval has length at most $x/4+1$. Thus the large sieve gives
+$$
+ \#\{k\in D_q:M<k\le x\}\le Q+F(x/4+1+Q^2)/G(Q).
+$$
+Write $K'=1/4+1/256+1/M$. Integrate against $dx/x^2$ as above. Replacing $K$ by $K'$ scales the two previous denominator bounds $0.144$ and $0.390$ by $K'/K$. Together with the small-$k$ sum this yields
+$$
+ \sum_{k\in D_q}\frac1k
+ \le U=F\left(1.32+(K'/K)(0.144+0.390)\right)+\frac1{8\lfloor\sqrt M\rfloor}<2.421.
+$$
+
+For a component $p^{e_p}$ with $p\equiv1\pmod4$, the weight already counted in the pure sieve is $1/p$ on $A$ and $1/p^2$ off $A$. The certificate bounds the sum of these weights by $0.677673$. It suffices to add weight for primes outside $A$ with $e_p=1$. Every such prime has a divisor $q\in E$ of $p+1$. This follows from the definition of $A$ when $p\equiv1\pmod8$, and from $(p+1)/2\equiv3\pmod4$ otherwise, since $p+1\mid 2n$. Writing $p=qk-1$ gives $k\equiv2\pmod4$ and $k\in D_q$. Since $qk\ge 600$, we have $1/p\le(600/599)/(qk)$. The primes in $E$ themselves contribute at most $s$. Allowing repetitions in the upper bound gives
 $$
  \log\prod_{p\mid n,\ p\text{ odd}}(1+p^{-e_p})
- <0.68+301/65536<\log(512/257).
+ <0.677673+(1+600U/599)/300<\log(512/257).
 $$
-This excludes $a\ge8$. For smaller $a$, none of $3,7,11$ belongs to $E$. A component equal to 5 or 13 forces 3 or 7, respectively, by its successor. Hence all odd components are at least 17. Each successor contributes at least one factor of 2, so there are at most $a+1\le8$ odd components, and the earlier small-exponent argument applies.
+The certificate checks the strict inequality using the first three terms of the positive series for $2\operatorname{arctanh}(255/769)$. This excludes $a\ge8$. For smaller $a$, none of $3,7,11$ belongs to $E$. A component equal to 5 or 13 forces 3 or 7, respectively, by its successor. Hence all odd components are at least 17. Each successor contributes at least one factor of 2, so there are at most $a+1\le8$ odd components, and the earlier small-exponent argument applies.
 
-In particular, some prime $q\equiv3\pmod4$ dividing $n$ satisfies $q<65536(a+1)$. This follows from $s\le |E|/\min E$ and the bound on the number of odd prime factors. The quantitative statement still permits unbounded $a$.
+In particular, $E$ is nonempty and $\min E<300|E|\le300(a+1)$. If there is exactly one such prime, it is less than 300 regardless of the exponents of the other primes. The bound still permits unbounded $a$.
 
 ## Verification status
 
