@@ -4,7 +4,7 @@ Let $n=2^a BQ$ be unitary perfect, with $B=2^a+1$ and $BQ$ odd. For each odd pri
 $$
  C=\prod_{p\mid BQ}p^{\max(0,e_p-\max(1,v_p(B)))}.
 $$
-**If $a$ is odd, then $C\ne5$.** All other prime powers, including repeated prime powers occurring at exactly their seed valuations, are allowed. This is a written proof with an exact Python certificate. [Small-component enumeration](odd_excess_five.py) [Exponent and forest definitions](squarefree_quotient.md)
+**If $a$ is odd, then $C\ne5$.** All other prime powers, including repeated prime powers occurring at exactly their seed valuations, are allowed. The argument below proves the classification. Lean independently generates the small rows and checks the finite exclusions in its kernel. [Lean finite enumeration](odd_excess_five.lean) [Python arithmetic certificate](odd_excess_five.py) [Exponent and forest definitions](squarefree_quotient.md)
 
 Suppose $C=5$. Since $a$ is odd, $5\nmid B$ and the full component at 5 is 25. Every other odd base has its default exponent. Thus $v_5(Q)=2$, no seed prime divides $Q$, and every prime of $Q$ other than 5 occurs simply. The successors of 25 and 13 force the components 13 and 7. The prime 3 divides $B$, so $3\nmid Q$ and none of the odd successors is divisible by 3.
 
@@ -21,7 +21,7 @@ $$
  V\left(1-\frac{2(b+2-f)}{X+1}-\frac4{8192}\right)
  \le P\le\frac{1+2^{-196}}2.
 $$
-All products and inequalities in the program are checked with integers. There are 5697 completed subsets before the last inequality and three after it. All three contain the **simple components 3, 19 and 79**. An independent enumeration that factors each odd integer by trial division and first discards unreachable rows gives 108 reachable candidates, the same 5697 completed subsets and the same three survivors. The intersection of the three sets of component values is $\{3,7,13,19,25,31,37,61,79,157\}$.
+All products and inequalities in the program are checked with integers. There are 5697 completed subsets before the last inequality and three after it. All three contain the **simple components 3, 19 and 79**. An independent enumeration that factors each odd integer by trial division and first discards unreachable rows gives 108 reachable candidates, the same 5697 completed subsets and the same three survivors. The Lean checker separately regenerates the 108 reachable rows by trial division with all primes through 79. For each of 3, 19 and 79 it forbids that row and proves that every resulting branch violates an inclusion constraint or an inverse-product bound. It also applies the same tail inequality at intermediate cutoffs. Its axiom audit reports only propositional extensionality. The intersection of the three sets of component values is $\{3,7,13,19,25,31,37,61,79,157\}$.
 
 ## The missing occurrence of 5
 
