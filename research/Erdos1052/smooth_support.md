@@ -1,7 +1,7 @@
 # Unitary perfect numbers with bounded prime divisors
 
 An exhaustive computation gives exactly five unitary perfect numbers all of whose
-prime divisors are at most 262144. Their values are
+prime divisors are at most 1048576. Their values are
 
 $$
 6,\quad 60,\quad 90,\quad 87360,\quad 146361946186458562560000.
@@ -126,7 +126,7 @@ export ELAN_TOOLCHAIN="$(cat .oma/formal-conjectures/lean-toolchain)"
 lean -c .oma/smoothLRAT.c research/Erdos1052/check_smooth_lrat.lean
 leanc -O2 -o .oma/smoothLRAT .oma/smoothLRAT.c
 cc -O3 -std=gnu11 research/Erdos1052/smooth_exponents.c -o .oma/smoothExponents
-python3 research/Erdos1052/smooth_balance.py 262144 "$(lean --print-prefix)/bin/cadical" .oma/smoothLRAT --screen .oma/smoothExponents
+python3 research/Erdos1052/smooth_balance.py 1048576 "$(lean --print-prefix)/bin/cadical" .oma/smoothLRAT --screen .oma/smoothExponents
 ```
 
 Omitting the optional screen selects the arbitrary-precision Python
@@ -139,6 +139,10 @@ At $P=262144$ there are 35 possible binary exponents, the largest being 78.
 All 35 final LRAT certificates passed; the largest formula used 13941 variables.
 The Python exponent screen independently produced the same branch counts and
 solutions. The C and Python row lists also agree for every base at $P=3000$.
+
+At $P=1048576$ all 39 final LRAT certificates passed, the maximum binary
+exponent was again 78, and the largest formula used 20228 variables.
+The two prime bounds are combined in [the second-prime result](second_prime.md).
 
 For the full conjecture the largest prime divisor may be arbitrarily large.
 These finite certificates leave that possibility open.
