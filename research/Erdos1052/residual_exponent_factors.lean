@@ -50,4 +50,32 @@ theorem layer_at_minus_one {R : Type*} [CommRing R] {x : R} (hx : x = -1) (l : �
     (∑ i ∈ Finset.range l, (-x)^i) = (l : R) := by
   simp [hx]
 
+/-- Extending an exponent by an odd multiplier raises a seed valuation
+by exactly its valuation in that multiplier. -/
+theorem layer_valuation {p d t : ℕ} (hp : Nat.Prime p) (hodd : Odd p)
+    (hseed : p ∣ 2^d+1) (ht : Odd t) :
+    padicValNat p (2^(d*t)+1) = padicValNat p (2^d+1) + padicValNat p t := by
+  let _ : Fact p.Prime := ⟨hp⟩
+  have hnot : ¬ p ∣ 2^d := by
+    intro h
+    have hone : p ∣ 1 := by simpa using Nat.dvd_sub hseed h
+    exact hp.not_dvd_one hone
+  simpa [pow_mul] using padicValNat.pow_add_pow (x:=2^d) (y:=1) hodd hseed hnot ht
+
+/-- A forced layer row must introduce a prime in the exponent or the quotient
+if the unlifted successor has a prime outside the reserved support. -/
+theorem layer_witness {p d t Q r : ℕ} (hp : Nat.Prime p) (hodd : Odd p)
+    (hseed : p ∣ 2^d+1) (ht : Odd t)
+    (hw : r ∣ p^(padicValNat p (2^d+1))+1)
+    (hrow : r ∣ p^(padicValNat p (2^(d*t)+1) + padicValNat p Q)+1 → r ∣ Q) :
+    p ∣ t ∨ p ∣ Q ∨ r ∣ Q := by
+  by_cases hpt : p ∣ t
+  · exact Or.inl hpt
+  by_cases hpq : p ∣ Q
+  · exact Or.inr (Or.inl hpq)
+  right; right
+  apply hrow
+  simpa [layer_valuation hp hodd hseed ht, padicValNat.eq_zero_of_not_dvd hpt,
+    padicValNat.eq_zero_of_not_dvd hpq] using hw
+
 end OMA.ResidualExponentFactors
