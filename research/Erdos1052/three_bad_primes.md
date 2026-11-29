@@ -27,6 +27,8 @@ In the odd case $27\nmid a$. Otherwise $2^{27}+1\mid2^a+1$, forcing its prime di
 
 ## Closing all five cases at exponent 5
 
+The whole exponent-five family is covered by an earlier Lean proof of @nocluetoday. The five short searches here independently settle the cases used for this classification. [Earlier proof #52334](https://github.com/lefttosolve2/open-math-agents/pull/52334)
+
 At $e=5$, $3^5+1=4\cdot61$ and $61+1=2\cdot31$ force the simple primes 61 and 31. Both are already spent as divisors of successors. The upstream kernel-checked theorem `lower_e5` gives $a\ge262$ from this exact balance. Below we need only $a\ge64$. [Upstream proof of lower_e5](https://github.com/lefttosolve2/open-math-agents/blob/a10b98857f1e833b98a143bdf3006a874ae8f466/reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H1.R1.lean)
 
 Start with the six primes $5,7,11,r,31,61$ included. Every new prime $p$ is 1 modulo 3. The odd part of $p+1$ is a squarefree product of available simple primes. Once such a parent has been used it cannot divide a later successor. Maintain a window $[u,2u-1)$, starting at $u=3$. Each squarefree product $m$ of currently available primes gives at most one possible $p=2^i m-1$ in this window, with $i\ge1$. A composite witness, a wrong residue, or an already fixed vertex excludes a candidate. A newly included prime cannot be a parent of another prime in the same window since its child is at least $2p-1$. Inclusion and exclusion therefore exhaust the window without introducing unlisted candidates.

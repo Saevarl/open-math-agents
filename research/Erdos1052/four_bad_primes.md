@@ -21,6 +21,8 @@ The required bad primes are $5,23,137$ and the fourth $b$ is among $11,17,29,41,
 
 ## Exponent five
 
+The earlier complete Lean exclusion of the fifth-power family by @nocluetoday already settles this part of the four-prime classification. The independent arithmetic argument below gives smaller case-specific replays. [Prior submission #52334](https://github.com/lefttosolve2/open-math-agents/pull/52334)
+
 Fix the first three bad primes $5,q,r$ and require 7 and the closure of $3^5+1=4\cdot61$. An extra forced bad prime smaller than $r$ outside the triple, or a repeated use of a simple parent, excludes this choice. Let $w$ be the total ternary valuation of the three bad successors. Since four bad primes each spend at least one factor of 3, the seed at 2 can use only zero or one. It remains to treat the fourth prime $s>r$ of charge $j=v_3(s+1)\in\{4-w,5-w\}\cap\{1,2\}$.
 
 The search keeps every bad prime already fixed in the initial simple-prime product. Until the fourth is taken, each candidate successor sum has either its usual form $2^i u$ or the form $2^i3^j u$ for that one prime. In both cases $u$ is a squarefree product of available simple parents. The upper bound before taking $s$ allows an extra path of cost $(b+1)/(b-1)$, $b=\max(f,r+1)$, where $f$ is the current floor. This pays for $s$ and all its descendants. Every remaining path then uses only good future vertices, so the earlier bounds on their first possible good successors still hold. Once $s$ is included, remove all remaining bad candidates and consume its parents. The include and exclude branches cover every possibility, including an arbitrarily large value of $s$.
