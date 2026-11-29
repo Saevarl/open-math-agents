@@ -16,7 +16,7 @@ are checked in Lean.
 
 For $x>2$, set $T=\{p\mid n:p>x,\ p\nmid 2^a+1\}$. The following finite
 inequality uses the full binary balance and the product of the distinct
-prime factors of the seed above $x$:
+prime factors of the seed above $x$.
 
 $$
 \sum_{p\in T}w_p\ \ge\ a+1-\sum_{2<p\le x,\ p\text{ prime}}v_2(p+1)
@@ -73,8 +73,7 @@ identity. Every other small component sends a factor to $Q$.
 $a\le1+\sum_{2<p\le P} v_2(p+1)=240$. For each such $a$, remove all
 small-prime factors from $2^a+1$. The residue must be a positive power
 of $Q$. Enumerate *all* its integer roots at least $K$, including the
-residue itself; a failed Fermat test is a proof that the proposed base
-is composite. For the 24 candidates left, test whether $Q^f+1$ is
+residue itself. A failed Fermat test proves that the proposed base is composite. For the 24 candidates left, test whether $Q^f+1$ is
 $P$-smooth for any $f\ge v_Q(2^a+1)$. The complete test is the same
 local divisibility bound used to enumerate regular rows. No candidate
 passes. This exclusion uses no probabilistic primality assumption.
@@ -82,8 +81,8 @@ passes. This exclusion uses no probabilistic primality assumption.
 **If $2^a+1$ is $P$-smooth**, its row is regular. Let $M$ be the product
 of all regular components and $u=\sigma^*(M)$, where $\sigma^*$ is the unitary
 divisor sum. Every residual component $X$ has $X\ge Q-1$. These components
-are $Q^{v_Q(n)}$ and the small sources that hit $Q$; at least one such
-source is necessary by the valuation at $Q$. If there are $r$ residual
+are $Q^{v_Q(n)}$ and the small sources that hit $Q$. The valuation at $Q$
+requires at least one such source. If there are $r$ residual
 components, then
 
 $$
@@ -116,7 +115,7 @@ write $e=e_s$. The local valuation bound gives
 $s^e+1\le e\,s^{2+kU}$, since each odd receiving prime $t$ contributes
 at most $(s+1)^{(t-1)/2}$ apart from its share of $e$, and $s+1\le s^2$.
 For $e\ge4$ we have $e\le 2^{e/2}$, hence $e\le4+2kU$ for all rows.
-Apply the *incoming* valuation bound at the missing odd $p$:
+At the missing odd $p$ the incoming valuation bound gives the following inequality.
 
 $$
 p^{e_p}\le

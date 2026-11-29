@@ -136,7 +136,7 @@ checks a smaller cutoff by direct branching, with no SAT solver. It visits
 calculation at 3000 visited 1212757 states and found the same five numbers.
 
 At $P=262144$ there are 35 possible binary exponents, the largest being 78.
-All 35 final LRAT certificates passed; the largest formula used 13941 variables.
+All 35 final LRAT certificates passed, and the largest formula used 13941 variables.
 The Python exponent screen independently produced the same branch counts and
 solutions. The C and Python row lists also agree for every base at $P=3000$.
 
