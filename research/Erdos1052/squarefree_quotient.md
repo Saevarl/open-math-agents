@@ -16,6 +16,8 @@ $$
 $$
 **The only solution with $C=3$ is $90$.** Thus the complete list for $C\le3$ is $6,60,90,87360$. For arbitrary $C$, the pair $(a,C)$ determines at most one solution. The latter uniqueness statement is proved for the original predicate by the Lean theorem `eq_of_excessProduct`.
 
+When $a$ is odd, the next possible excess product, $C=5$, is excluded by a short-component certificate and a third forced occurrence of 5. [Odd binary exponent with excess product five](odd_excess_five.md)
+
 ## The paths and the loss from the deleted edges
 
 The product of the odd successors $p^{e_p}+1$ is $2^{a+1}Q$. Make the full odd components $x=p^{e_p}$ the vertices. From each $x$ draw an edge to each odd prime dividing $x+1$, omitting targets in $J$. Each remaining target $t$ divides $Q$ and has $e_t=1$, $t\nmid B$: if $t\mid B$, there is no exponent in excess of $v_t(B)$, so $t\nmid Q$. Each remaining target occurs exactly once across all odd successors. Its vertex is $t$ and $x\ge2t-1$. Consequently the graph is a forest, and following the incoming edge upwards from a vertex, when it exists, gives a unique path of increasing components. A seed component or a component based in $J$ has no incoming edge.
