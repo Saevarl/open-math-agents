@@ -1,4 +1,4 @@
-"""Classify one repeated odd base with at most one large nonseed, in the cases proved in the note."""
+"""Finite arithmetic for one repeated odd base and at most one nonseed above 61."""
 from collections import Counter
 from functools import cache
 import json
@@ -155,6 +155,18 @@ def verify(data):
             tested_large += 1
             if n is not None:
                 solutions.add(n)
+        for r in set(factors):
+            if r <= 61 or any(p != r and v > 1 for p,v in Counter(factors).items()):
+                continue
+            limit = (2**a+1)**3 * (4*prod(SMALL[1:])+1)
+            e = 2
+            while r**e <= limit:
+                if (r,e) not in large:
+                    n = completion(a,r,e,factors)
+                    tested_large += 1
+                    if n is not None:
+                        solutions.add(n)
+                e += 1
     return lifts, tested, large, tested_large, sorted(solutions)
 
 
