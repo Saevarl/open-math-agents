@@ -10,6 +10,8 @@ All products indexed by $p$ below use odd primes. Write $b_p=v_p(B)$, $J=\{p:e_p
 
 **The complete list for $C\le7$ is $6,60,90,87360$.** Their excess products are $1,1,3,1$, respectively. The exclusions of 5 and 7 extend the previous classification for $C\le3$. [Earlier classifications and path estimates](squarefree_quotient.md)
 
+Allowing prescribed raised factors in the path estimate extends the classification to $C\le125$. The only additional number in that range has $C=125$. [Classification through 125](exterior_gap.md)
+
 The reciprocal bound and the classification have written proofs below. Lean verifies the finite large-exponent searches, the valuation at five for the original unitary-perfect predicate, and the exclusion of seven for that predicate. A separate Python search verifies the large-exponent exclusion of five even after omitting the restrictions on its seed status. [Lean finite searches](raised_gap.lean) [Lean valuation theorems](even_excess_five.lean) [Python search](raised_forest.py)
 
 ## Bounding the next component

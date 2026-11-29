@@ -7,11 +7,12 @@ namespace OMA.RaisedGap
 private def trials : List Nat :=
   [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,
    61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,
-   149,151,157,163,167,173,179,181,197,211,223,229,233,239,241,251,257,
-   277,281,283,307,311,313,317,331,349,379,397,401,419,457,541,569,619,
-   659,673,691,761,797,883,887,929,967,991,1103,1171,1249,1259,1307,1381,1447,
-   1483,1531,1567,1571,1613,2239,2357,2693,2731,2749,3041,3109,3539,3701,4021,4937,5683,
-   7417,8941,9241,11287,14923,16699,18517,19379,20897,21407,23039,33601,33773,83857,88093]
+   149,151,157,163,167,173,179,181,197,211,223,227,229,233,239,241,251,
+   257,277,281,283,307,311,313,317,331,349,379,397,401,419,457,541,569,
+   571,619,659,673,691,761,797,883,887,929,967,991,1061,1103,1109,1171,1249,
+   1259,1307,1381,1447,1483,1531,1567,1571,1613,2239,2357,2593,2693,2731,2749,3041,3109,
+   3539,3623,3697,3701,4021,4937,5683,6917,7417,7817,8941,9241,11287,13367,14923,16699,18517,
+   19379,20897,21407,23039,33601,33773,83857,88093]
 
 private def strip (d : Nat) : Nat → Nat → Nat
   | 0, m => m
@@ -102,8 +103,34 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem five_outside : fiveVisit true 48 1 [] 2 [7,13,25] 1 1 = true := by decide +kernel
 
+-- All powers of the specified raised prime are allowed. Larger powers
+-- than r^2 cannot occur in a visible successor at the verified cutoff.
+private def reserved : Nat → Nat → List Nat → Nat → Nat → Bool
+  | 0, _, _, _, _ => false
+  | fuel+1, last, free, num, den =>
+    let r := 354689
+    let L := 2^44
+    let T := 2^60
+    let h := (r-1)*(L-1)
+    let left := 2*T*num*(h-2*r)
+    let right := (T+1)*den*h
+    let bound := 2*T*num*h*(2*free.length+15)/(left-right)+1
+    right<left && bound<2*L-1 && bound<r^3 && (choices free).all fun (d,remain) =>
+      (List.range 3).all fun j =>
+        dyadic (fun x =>
+          if x≤last || x==r || 2*num*x≤den*(x+1) || ¬num.Coprime x then true else
+          match kind x with
+          | none => true
+          | some simple => reserved fuel x (if simple then x::remain else remain) (num*x) (den*(x+1)))
+          bound 46 (2*d*r^j)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem reserved_exhaustion : reserved 64 1 [] 1 1 = true := by decide +kernel
+
 end OMA.RaisedGap
 #print axioms OMA.RaisedGap.excludes_prime_power
 #print axioms OMA.RaisedGap.exhaustion
 #print axioms OMA.RaisedGap.five_inside
 #print axioms OMA.RaisedGap.five_outside
+#print axioms OMA.RaisedGap.reserved_exhaustion

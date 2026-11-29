@@ -12,7 +12,9 @@ theorem seed_mod_three {a : ℕ} (h : Even a) : (2^a+1)%3=2 := by
   change (4^k+1)%3=2
   exact pow1.add_right 1
 
-private theorem odd_factor {N : ℕ} (res : N%3=2) :
+/-- An integer congruent to two modulo three has a prime in that residue class
+with odd valuation. -/
+theorem odd_factor {N : ℕ} (res : N%3=2) :
     ∃ p ∈ N.primeFactors, p%3=2 ∧ Odd (N.factorization p) := by
   have nz : N ≠ 0 := by omega
   by_contra! none

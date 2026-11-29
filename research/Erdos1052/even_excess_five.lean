@@ -1,5 +1,5 @@
 import squarefree_quotient
-import coprime_seed
+import seed_parity_layers
 
 /-! Powers of five in the excess product at even binary exponent. -/
 namespace OMA.EvenExcessFive
@@ -236,6 +236,156 @@ theorem excess_ne_seven {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) : excessPr
   rw [code,Nat.factorization_eq_zero_of_not_dvd (by decide : ¬5 ∣ 7)] at limit
   omega
 
+private theorem seed_support {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) :
+    (2^n.factorization 2+1).primeFactors ⊆ n.primeFactors := by
+  let a := n.factorization 2
+  have two := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.two_dvd_of_isUnitaryPerfect hn
+  have pos := Nat.prime_two.factorization_pos_of_dvd hn.2.ne' two
+  have bd : 2^a+1 ∣ 2*n := by
+    rw [←OMA.R_Erdos1052_erdos_1052_R1.prod_eq_two_mul hn]
+    have m := Nat.mem_primeFactors.mpr ⟨Nat.prime_two,two,hn.2.ne'⟩
+    simpa [a,add_comm] using Finset.dvd_prod_of_mem (fun p : ℕ => 1+p^n.factorization p) m
+  intro p pm
+  obtain ⟨pp,pd,_⟩ := Nat.mem_primeFactors.mp pm
+  apply Nat.mem_primeFactors.mpr
+  refine ⟨pp,(pp.dvd_mul.mp (pd.trans bd)).resolve_left ?_,hn.2.ne'⟩
+  intro h
+  have eq := (Nat.prime_dvd_prime_iff_eq pp Nat.prime_two).mp h
+  subst p
+  have d : 2 ∣ 2^a := dvd_pow_self 2 pos.ne'
+  change 2 ∣ 2^a+1 at pd
+  omega
+
+private theorem unflipped {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (even : Even (n.factorization 2)) (no3 : ¬3 ∣ excessProduct n)
+    (noFlip : ∀ p ∈ OMA.SeedParityLayers.marked (n.factorization 2),
+      ¬ Odd ((excessProduct n).factorization p)) :
+    n.factorization 3≤1 ∧
+    (∀ p ∈ OMA.SeedParityLayers.marked (n.factorization 2),
+      p ∈ n.primeFactors ∧ Odd (n.factorization p)) ∧
+    (OMA.SeedParityLayers.marked (n.factorization 2)).card≤1 := by
+  let a := n.factorization 2
+  have res := OMA.CoprimeSeed.seed_mod_three even
+  change (2^a+1)%3=2 at res
+  have miss : ¬3 ∣ 2^a+1 := fun d => by have := Nat.mod_eq_zero_of_dvd d; omega
+  have c := excess_valuation n 3 (by decide)
+  rw [Nat.factorization_eq_zero_of_not_dvd no3,Nat.factorization_eq_zero_of_not_dvd miss] at c
+  have cap : n.factorization 3≤1 := by omega
+  have rows (p) (pm : p ∈ OMA.SeedParityLayers.marked a) :
+      p ∈ n.primeFactors ∧ Odd (n.factorization p) := by
+    obtain ⟨mem,_,od⟩ := Finset.mem_filter.mp pm
+    have pn := seed_support hn mem
+    have le := (Nat.prime_of_mem_primeFactors mem).factorization_pos_of_dvd
+      (by positivity) (Nat.dvd_of_mem_primeFactors mem)
+    have ne : p≠2 := by
+      rintro rfl
+      have d := Nat.dvd_of_mem_primeFactors mem
+      have two := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.two_dvd_of_isUnitaryPerfect hn
+      have pos := Nat.prime_two.factorization_pos_of_dvd hn.2.ne' two
+      have dvd : 2 ∣ 2^a := dvd_pow_self 2 pos.ne'
+      change 2 ∣ 2^a+1 at d
+      omega
+    have e := component_valuation hn pn ne
+    rw [max_eq_right le] at e
+    exact ⟨pn,e ▸ od.add_even (Nat.not_odd_iff_even.mp (noFlip p pm))⟩
+  refine ⟨cap,rows, Finset.card_le_one.mpr ?_⟩
+  intro p pm q qm
+  have h (r) (rm : r ∈ OMA.SeedParityLayers.marked a) : r^n.factorization r%3=2 :=
+    odd_twos_mod_three (Finset.mem_filter.mp rm).2.1 (rows r rm).2
+  exact unique_three_row hn cap (rows p pm).1 (rows q qm).1 (h p pm) (h q qm)
+
+private theorem succ_dvd {n p d : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (pn : p ∈ n.primeFactors) (dv : d ∣ p^n.factorization p+1) : d ∣ 2*n := by
+  rw [←OMA.R_Erdos1052_erdos_1052_R1.prod_eq_two_mul hn]
+  exact (by simpa [add_comm] using dv : d ∣ 1+p^n.factorization p).trans
+    (Finset.dvd_prod_of_mem _ pn)
+
+/-- When the binary exponent is four times an odd number, a solution with
+unraised three must raise a marked seed by an odd exponent increment. -/
+theorem four_times_odd_flip {n m : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (ha : n.factorization 2=4*m) (mo : Odd m) (no3 : ¬3 ∣ excessProduct n) :
+    ∃ p ∈ OMA.SeedParityLayers.marked (n.factorization 2),
+      Odd ((excessProduct n).factorization p) := by
+  by_contra! no
+  obtain ⟨cap,rows,one⟩ := unflipped hn (ha ▸ (by decide : Even 4).mul_right m) no3 no
+  have discard (p : ℕ) (pm : p ∈ OMA.SeedParityLayers.marked (n.factorization 2))
+      (nine : 9 ∣ p+1) : False := by
+    have odd := (rows p pm).2
+    have dv : 9 ∣ p^n.factorization p+1 := by simpa using nine.trans (odd.nat_add_dvd_pow_add_pow p 1)
+    have big := succ_dvd hn (rows p pm).1 dv
+    have le := (threePrime.pow_dvd_iff_le_factorization (mul_ne_zero (by decide) hn.2.ne')).mp
+      (show 3^2 ∣ 2*n from big)
+    rw [Nat.factorization_mul (by decide) hn.2.ne',Finsupp.add_apply,
+      Nat.factorization_eq_zero_of_not_dvd (by decide : ¬3 ∣ 2),zero_add] at le
+    omega
+  rw [ha] at one discard
+  rcases OMA.SeedParityLayers.four_times_odd m mo with h | h | h
+  · exact discard 17 h (by decide)
+  · exact discard 354689 h (by decide)
+  · omega
+
+/-- Every square excess in this binary residue class is divisible by three. -/
+theorem three_dvd_square_excess {n m u : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (ha : n.factorization 2=4*m) (mo : Odd m) (sq : excessProduct n=u^2) :
+    3 ∣ excessProduct n := by
+  by_contra miss
+  obtain ⟨p,_,odd⟩ := four_times_odd_flip hn ha mo miss
+  rw [sq,Nat.factorization_pow,Finsupp.smul_apply,smul_eq_mul] at odd
+  exact (Nat.not_odd_iff_even.mpr ((by decide : Even 2).mul_right _)) odd
+
+private theorem raised_even_of_square {n u : ℕ} (sq : excessProduct n=u^2) (p : ℕ) :
+    Even ((excessProduct n).factorization p) := by
+  rw [sq,Nat.factorization_pow,Finsupp.smul_apply,smul_eq_mul]
+  exact (by decide : Even 2).mul_right _
+
+/-- A prime congruent to three modulo four has an odd exponent whenever
+it occurs, the binary exponent is even, and the excess is a square. -/
+private theorem component_odd {n u p : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (even : Even (n.factorization 2)) (sq : excessProduct n=u^2)
+    (pm : p ∈ n.primeFactors) (res : p%4=3) : Odd (n.factorization p) := by
+  have pp := Nat.prime_of_mem_primeFactors pm
+  let _ : Fact p.Prime := ⟨pp⟩
+  have miss : ¬p ∣ 2^n.factorization 2+1 := by
+    intro dv
+    obtain ⟨k,hk⟩ := even
+    have eq := (ZMod.natCast_eq_zero_iff _ _).mpr dv
+    push_cast at eq
+    rw [hk,←two_mul,mul_comm 2 k,pow_mul] at eq
+    exact ZMod.mod_four_ne_three_of_sq_eq_neg_one (eq_neg_of_add_eq_zero_left eq) res
+  have ne : p≠2 := by intro e; subst p; contradiction
+  rw [component_valuation hn pm ne,Nat.factorization_eq_zero_of_not_dvd miss]
+  exact (by decide : Odd (max 1 0)).add_even (raised_even_of_square sq p)
+
+private theorem target_mem {n p q : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (pm : p ∈ n.primeFactors) (po : Odd (n.factorization p))
+    (qp : q.Prime) (ne : q≠2) (d : q ∣ p+1) : q ∈ n.primeFactors := by
+  have dv : q ∣ p^n.factorization p+1 := by simpa using d.trans (po.nat_add_dvd_pow_add_pow p 1)
+  have full := succ_dvd hn pm dv
+  refine Nat.mem_primeFactors.mpr ⟨qp, (qp.dvd_mul.mp full).resolve_left ?_,hn.2.ne'⟩
+  exact (Nat.prime_dvd_prime_iff_eq qp Nat.prime_two).not.mpr ne
+
+/-- The same square-excess obstruction at binary exponents eight times odd.
+The odd components at 257 and 11 would both supply a three. -/
+theorem three_dvd_square_excess_eight {n m u : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (ha : n.factorization 2=8*m) (mo : Odd m) (sq : excessProduct n=u^2) :
+    3 ∣ excessProduct n := by
+  by_contra miss
+  have even := ha ▸ (by decide : Even 8).mul_right m
+  obtain ⟨cap,rows,one⟩ := unflipped hn even miss
+    (fun p _ => Nat.not_odd_iff_even.mpr (raised_even_of_square sq p))
+  rcases OMA.SeedParityLayers.eight_times_odd m mo with h | h
+  · rw [←ha] at h
+    obtain ⟨pm,po⟩ := rows 257 h
+    have m43 := target_mem hn pm po (by decide : Nat.Prime 43) (by decide) (by decide)
+    have o43 := component_odd hn even sq m43 (by decide)
+    have m11 := target_mem hn m43 o43 (by decide : Nat.Prime 11) (by decide) (by decide)
+    have o11 := component_odd hn even sq m11 (by decide)
+    have bad := unique_three_row hn cap pm m11 (odd_twos_mod_three (by decide) po)
+      (odd_twos_mod_three (by decide) o11)
+    exact (by decide : (257:ℕ) ≠ 11) bad
+  · rw [←ha] at h
+    omega
+
 end OMA.EvenExcessFive
 #print axioms OMA.EvenExcessFive.components_one
 #print axioms OMA.EvenExcessFive.prime_not_dvd_exponent
@@ -243,3 +393,6 @@ end OMA.EvenExcessFive
 #print axioms OMA.EvenExcessFive.square_at_five
 #print axioms OMA.EvenExcessFive.exact_prime_valuation
 #print axioms OMA.EvenExcessFive.excess_ne_seven
+#print axioms OMA.EvenExcessFive.four_times_odd_flip
+#print axioms OMA.EvenExcessFive.three_dvd_square_excess
+#print axioms OMA.EvenExcessFive.three_dvd_square_excess_eight
