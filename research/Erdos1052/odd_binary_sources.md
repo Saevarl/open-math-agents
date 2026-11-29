@@ -2,9 +2,9 @@
 
 Write $a=v_2(n)$ and let $R$ consist of the odd primes $q$ for which $q^2\mid n$. Put $H=\sum_{q\in R}1/q$. The unitary perfect balance is $(1+2^{-a})\prod_{p^e\parallel n,\ p\text{ odd}}(1+p^{-e})=2$.
 
-* For odd $a\ge7$, $H>1/16$. For odd $a\ge9$, $H>1/15$. If there is just one repeated odd prime and $a$ is odd, that prime is 3 or 5.
+* For odd $a\ge7$, $H>1/16$. For odd $a\ge9$, $H>1/15$, and for odd $a\ge11$, $H>2/29$. If there is just one repeated odd prime and $a$ is odd, that prime is 3 or 5.
 * If $a$ is odd and neither 3 nor 5 is repeated, at least three other odd primes are repeated.
-* If $3\nmid n$, then $H>2/11$ and at least twelve distinct odd primes are repeated. The count below can be replayed without any assumption on the sizes of these primes.
+* If $3\nmid n$, then $H>5/27$ and at least twelve distinct odd primes are repeated. The count below can be replayed without any assumption on the sizes of these primes.
 * If 5 is the only repeated odd prime and $a$ is odd, its exponent is divisible by four and exceeds 283. Individual exclusions and the small-exponent sieve have earlier upstream proofs cited below.
 
 These conditions leave the finiteness of the full set open.
@@ -32,9 +32,9 @@ $$
 \frac{U}{(1+H)(1-7H/3)}\qquad(0\le H<3/7).
 $$
 
-The denominator decreases. At $H=1/16$ this is below $256/129$, the required odd product for $a=7$. At $H=1/15$ it is below $1024/513$, required for $a=9$. For $3\nmid n$, replace $U$ by $3U/4$. At $H=2/11$ the result is below $512/257$, required for $a\ge8$.
+The denominator decreases. At $H=1/16$ this is below $256/129$, the required odd product for $a=7$. At $H=1/15$ it is below $1024/513$, required for $a=9$. At $H=2/29$ the bound is below $4096/2049$, required for $a\ge11$. For $3\nmid n$, replace $U$ by $3U/4$. At $H=5/27$ the bound is below $2048/1025$, required for $a\ge10$. The existing formal bound of @adammcarter gives $a\ge125$ in this case.
 
-If $R=\{q\}$ and $q\ne3$, the bound on the sum $\sum_{u>1}2/(r+1)$ is $W=4/[3(q-1)]$ for $q\equiv1\pmod3$. For $q\equiv2\pmod3$, summing odd and even exponents of $q$ separately gives $W=(2q+4)/[3(q^2-1)]$. Thus the odd product is at most $U(1+1/q^2)/(1-W)$. For $q\ge17$, already the first, larger expression for $W$ excludes every $q$ by monotonicity. For $q=11$ use the second expression. For $q=7$ omit $B_7$ since 7 is repeated. For $q=13$ its absence as a simple prime changes the cap at 7 to $(8/7)(56/54)$. Each result is below $256/129$. [Exact comparisons](odd_binary_sources.py)
+If $R=\{q\}$ and $q\ne3$, the bound on the sum $\sum_{u>1}2/(r+1)$ is $W=4/[3(q-1)]$ for $q\equiv1\pmod3$. For $q\equiv2\pmod3$, summing odd and even exponents of $q$ separately gives $W=(2q+4)/[3(q^2-1)]$. Thus the odd product is at most $U(1+1/q^2)/(1-W)$. For $q\ge17$, already the first, larger expression for $W$ excludes every $q$ by monotonicity. For $q=11$ use the second expression. For $q=7$ omit $B_7$ since 7 is repeated. For $q=13$ its absence as a simple prime changes the cap at 7 to $(8/7)(56/54)$. Each result is below $256/129$. The restriction to bases 3 and 5 also follows from @Rexarrior’s earlier theorem for a single repeated base at least 7 and odd $a$. [Exact comparisons](odd_binary_sources.py), [prior single-base proof](https://github.com/lefttosolve2/open-math-agents/pull/43426)
 
 ## Several repeated bases
 
@@ -58,4 +58,6 @@ Let $5^e\parallel n$ with $a$ odd. Then $e$ is even since 3 is simple. If $e\equ
 
 Run the path bound on $r=2^k5^j-1$ for $1\le k\le36$ and $0\le j\le16$, using $16/13$ at 7 and three explicit levels for other roots below 1000. All missing sources together have $\sum 2/(r+1)\le2((5/4)2^{-36}+1/(4\cdot5^{16}))$ by geometric summation. Including 3 and the repeated factor at its maximum for $e\ge6$ gives an odd product below $199/100<1024/513$. Thus $a\ge9$ is impossible in this exponent class. The recorded upstream proofs already settle the corresponding large-exponent step and the $e=2$ odd branch. The upstream sieve by @adammcarter excludes $e=4$ for odd $a$ and every other even $e$ from 6 through 283. The smaller odd binary exponents follow from the published small-exponent classification. [Exact computation](odd_binary_sources.py), [large-exponent step by @keithtyser](https://github.com/lefttosolve2/open-math-agents/pull/58394), [square case by @aroth01](https://github.com/lefttosolve2/open-math-agents/pull/19295)
 
-The path caps and scalar barriers have standalone Lean proofs. The passage from a unitary perfect factorization to this path cover and the support-count enumeration use the written argument and the exact Python checkers.
+The reciprocal-mass theorems for odd $a$ and for $3\nmid n$ have complete Lean proofs starting from `Erdos1052.IsUnitaryPerfect`. They use @adammcarter’s checked balance, path decomposition, Mersenne bound and lower bound for the binary exponent without 3. The Euler product handles arbitrary finite sets of repeated bases. The signed character modulo 3 gives the exact infinite dyadic mass, including the tail used by the support count. [Formal harmonic bounds](odd_harmonic.lean), [formal Euler product and source bounds](source_mass.lean)
+
+To replay in the pinned formal-conjectures environment, compile `source_mass.lean` with module name `OMASourceMass`, then compile `odd_harmonic.lean` with the existing OMA reduction imported on its second line. All four final theorems use only `propext`, `Classical.choice` and `Quot.sound`. The twelve-repeated-prime count uses the finite Python enumeration. An independent replay with unreduced-range branching and exact fractions closed 37,143 sets.
