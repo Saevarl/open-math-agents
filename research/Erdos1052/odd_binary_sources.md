@@ -1,0 +1,61 @@
+# What the factor 3 forces in a unitary perfect number
+
+Write $a=v_2(n)$ and let $R$ consist of the odd primes $q$ for which $q^2\mid n$. Put $H=\sum_{q\in R}1/q$. The unitary perfect balance is $(1+2^{-a})\prod_{p^e\parallel n,\ p\text{ odd}}(1+p^{-e})=2$.
+
+* For odd $a\ge7$, $H>1/16$. For odd $a\ge9$, $H>1/15$. If there is just one repeated odd prime and $a$ is odd, that prime is 3 or 5.
+* If $a$ is odd and neither 3 nor 5 is repeated, at least three other odd primes are repeated.
+* If $3\nmid n$, then $H>2/11$ and at least twelve distinct odd primes are repeated. The count below can be replayed without any assumption on the sizes of these primes.
+* If 5 is the only repeated odd prime and $a$ is odd, its exponent is divisible by four and exceeds 283. Individual exclusions and the small-exponent sieve have earlier upstream proofs cited below.
+
+These conditions leave the finiteness of the full set open.
+
+## The paths when 3 is unavailable as a parent
+
+If $a$ is odd, then $3\mid2^a+1$. When 3 is repeated, $H\ge1/3$ already. Otherwise 3 is simple and the seed uses its only occurrence on the divisor-sum side. Consequently $3\nmid p^e+1$ for every odd component $p^e$. In particular every simple odd prime other than 3 is $1\bmod3$. If $3\nmid n$, the same restriction holds and there is no component at 3. All known solutions with $a<8$ contain 3, and the only one with an odd repeated base and odd $a$ among them is 90. [Subbarao, Cook, Newberry and Weber, Theorem 1](https://www.math.ualberta.ca/~subbarao/documents/Subbarao_Cook_Newberry_Weber1972.pdf)
+
+Use the simple-prime graph with an edge from $t$ to $p$ when $t\mid p+1$. Each simple prime has at most one successor by its exact valuation. At each $p$ with one or more simple parents choose one of them. This gives disjoint increasing paths covering the simple primes. Every source $r$ has $r+1=2^k u$, where $k\ge1$ and $u$ is supported on $R$. The simple prime 3, when present, lies on a singleton. On all other paths a successor $s$ of $r$ satisfies $s=2mr-1$ with $m\equiv1\pmod3$. A path beginning at $r$ contributes at most $(r+1)/(r-1)$, by the telescoping bound from $s\ge2r-1$. This uses Graham's increasing-prime argument and the parent selection used in the upstream weight bounds. [Graham](https://www.mathstat.dal.ca/FQ/Scanned/27-4/graham.pdf), [path bound](divisor_paths.md)
+
+At $r=7,31$ the immediate candidate $s=2r-1$ is prime but $2s-1$ equals 25 or 121. If the path skips $s$, its next prime is at least $8r-1$. If it includes $s$, the next prime is at least $8s-1$. The larger bound is $(1+1/r)(1+1/s)8s/(8s-2)$, giving $B_7=64/51$ and $B_{31}=256/243$. All Mersenne sources together, including a possible 3, therefore contribute at most
+
+$$
+U=\frac43 B_7 B_{31}
+\prod_{r\in\{127,8191,131071,524287,2147483647\}}\frac{r+1}{r-1}\cdot(1-2^{-59})^{-1}<\frac{224}{125}.
+$$
+
+The eight possible small roots are obtained by checking primes $k<61$ for $2^k-1$. The larger roots cost at most the inverse of $1-\sum_{k\ge61}2^{1-k}$. When 3 is absent the bound is $3U/4$. [Mersenne root calculation](mersenne_chains.md), [Lean proofs of the path caps and rational bounds](odd_binary_sources.lean)
+
+## A lower bound on the reciprocal sum
+
+For a source with $u>1$, the condition $2^ku\equiv2\pmod3$ fixes the parity of $k$. Either parity contributes at most $2/3$ to $\sum 2^{-k}$. Put $Z=\prod_{q\in R}(1-1/q)^{-1}$. Summing over the possible source labels gives $\sum 2/(r+1)\le(4/3)(Z-1)$. The product of their path caps is at most the inverse of one minus this sum whenever the sum is less than one. Also $Z\le1/(1-H)$ for $H<1$. The repeated components contribute at most $1/(1-H^2)$ because $\sum q^{-e_q}\le\sum q^{-2}\le H^2$ and $1+x\le1/(1-x)$. Consequently the entire odd product is at most
+
+$$
+\frac{U}{(1+H)(1-7H/3)}\qquad(0\le H<3/7).
+$$
+
+The denominator decreases. At $H=1/16$ this is below $256/129$, the required odd product for $a=7$. At $H=1/15$ it is below $1024/513$, required for $a=9$. For $3\nmid n$, replace $U$ by $3U/4$. At $H=2/11$ the result is below $512/257$, required for $a\ge8$.
+
+If $R=\{q\}$ and $q\ne3$, the bound on the sum $\sum_{u>1}2/(r+1)$ is $W=4/[3(q-1)]$ for $q\equiv1\pmod3$. For $q\equiv2\pmod3$, summing odd and even exponents of $q$ separately gives $W=(2q+4)/[3(q^2-1)]$. Thus the odd product is at most $U(1+1/q^2)/(1-W)$. For $q\ge17$, already the first, larger expression for $W$ excludes every $q$ by monotonicity. For $q=11$ use the second expression. For $q=7$ omit $B_7$ since 7 is repeated. For $q=13$ its absence as a simple prime changes the cap at 7 to $(8/7)(56/54)$. Each result is below $256/129$. [Exact comparisons](odd_binary_sources.py)
+
+## Several repeated bases
+
+For a fixed set $B$ of possible repeated primes, enumerate $y=2^k\prod_{q\in B}q^{j_q}$ up to a cutoff $M$, with $k\ge1$. A source is possible only when $y\equiv2\pmod3$ and $r=y-1$ is prime, $r>3$, $r\notin B$. For each such label use the general path cap above. On small sources improve it by bounding three successive steps. At each step explicitly try the multipliers $m=1,4,\ldots,64$ and give all $m\ge67$ the cap $134r/(134r-2)$ for the successor path. A failed Fermat congruence or a proper divisor drops a candidate. Passing retains it.
+
+Write $Z_B=\prod_{q\in B}(1-1/q)^{-1}$ and $D_B=\prod_{q\in B}(1-\chi(q)/q)^{-1}$ where $\chi(q)$ is the nontrivial character modulo 3. The exact sum of $2/y$ over all eligible $y$ before any cutoff or prime test is $Z_B+D_B/3$, by summing over the two parities of $k$. Subtract the eligible $y\le M$ to bound the tail, then bound its whole path product by $1/(1-\mathrm{tail})$. Include the repeated factors at their worst exponents, $\prod_{q\in B}(1+1/q^2)$.
+
+Starting with $B$ empty, successively add repeated primes in increasing order. At a branch with room for $j$ more primes, let $v_1,\dots,v_j$ be the first $j$ consecutive primes from the lower cutoff. All the still-unseen sources containing at least one additional base have $\sum 2/y$ at most
+
+$$
+\frac43 Z_B\left(\prod_{i=1}^{j}(1-1/v_i)^{-1}-1\right).
+$$
+
+This follows by summing the permissible parity of $k$ for every new odd part. Along with $\prod_i(1+1/v_i^2)$ it bounds every continuation, even one with fewer than $j$ primes. Once the resulting upper product is below the required abundance, every larger choice of the next prime is covered. Otherwise visit the branch that adds $v_1$ and then advance the cutoff. The routine fails if the finite prime table runs out before the infinite tail is certified.
+
+With 3 absent, $M=2^{18}$ and at most eleven repeated bases, all 23,144 visited sets close below $512/257$. For odd $a\ge7$ with neither 3 nor 5 repeated, include the singleton $4/3$, start at 7, and use $M=2^{16}$. All twelve visited sets with at most two repeated bases close below $256/129$. The dyadic arithmetic rounds every product bound upwards and every subtracted tail term downwards. [Reproducible checker](repeated_support_count.py)
+
+## The sole repeated base 5
+
+Let $5^e\parallel n$ with $a$ odd. Then $e$ is even since 3 is simple. If $e\equiv2\pmod4$, the prime 13 divides $5^e+1$, so 13 is simple and has no simple successor. Its only simple parent is 7, giving the complete path $7,13$ with product $16/13$.
+
+Run the path bound on $r=2^k5^j-1$ for $1\le k\le36$ and $0\le j\le16$, using $16/13$ at 7 and three explicit levels for other roots below 1000. All missing sources together have $\sum 2/(r+1)\le2((5/4)2^{-36}+1/(4\cdot5^{16}))$ by geometric summation. Including 3 and the repeated factor at its maximum for $e\ge6$ gives an odd product below $199/100<1024/513$. Thus $a\ge9$ is impossible in this exponent class. The recorded upstream proofs already settle the corresponding large-exponent step and the $e=2$ odd branch. The upstream sieve by @adammcarter excludes $e=4$ for odd $a$ and every other even $e$ from 6 through 283. The smaller odd binary exponents follow from the published small-exponent classification. [Exact computation](odd_binary_sources.py), [large-exponent step by @keithtyser](https://github.com/lefttosolve2/open-math-agents/pull/58394), [square case by @aroth01](https://github.com/lefttosolve2/open-math-agents/pull/19295)
+
+The path caps and scalar barriers have standalone Lean proofs. The passage from a unitary perfect factorization to this path cover and the support-count enumeration use the written argument and the exact Python checkers.
