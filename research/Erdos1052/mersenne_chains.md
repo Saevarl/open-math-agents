@@ -44,3 +44,29 @@ $$
 $$
 
 where $q$ ranges over primes. Thus large binary exponent forces a positive combined contribution from repeated odd components and from simple primes whose shifted odd parts have the stated factorization. The interval exhaustion is an exact Python computation. The single-chain prefix restriction used by it has a Lean proof. The inequality leaves open whether all possible supports satisfy a uniform upper bound on $a$.
+
+## Classification with one exceptional odd component
+
+The only unitary perfect numbers whose odd components are covered by **any number** of disjoint Mersenne-rooted chains and at most one other odd prime-power component are **6, 60 and 87360**.
+
+For squarefree odd part the list follows from [Graham's theorem](https://www.mathstat.dal.ca/FQ/Scanned/27-4/graham.pdf). The chains $3$, then $3,5$, then $3,5$ together with $7,13$ realize the three examples. Suppose henceforth that the exception is a proper odd prime power $Q=q^e$ with $e\ge2$. There can be no other repeated odd component.
+
+**Large exponents.** For $a\ge65$, the gap above implies $Q<2^{31}$, since $(1+2^{-65})(1+2^{-31})<1+2^{-30}$. Use the same eight small roots. The exponents $37,41,43,47,53,59$ also give composite Mersenne numbers, as witnessed in each case by a failed Fermat congruence. Hence the tail of all remaining possible root chains is bounded by $(1-2^{-59})^{-1}$. With no small root even $(10/9)(1+2^{-65})/(1-2^{-59})<2$.
+
+For each nonempty subset of small roots, [the exhaustive check](mersenne_one_exception.py) enumerates all proper odd prime powers below $2^{31}$ whose base is outside the subset. For a block of these powers from $Q_0$ through $Q_1$, it excludes the closed interval
+
+$$
+\left[D(1+1/Q_1),\ D(1+1/Q_0)(1+2^{-65})/(1-2^{-59})\right]
+$$
+
+by joint endpoint subdivision. Any unresolved block is divided in half. This covers 6,547 intervals across the 255 root subsets and leaves no unresolved singleton. Thus $a\le64$.
+
+**Small exponents.** If $t_i$ is the terminal prime of the chain from $r_i$, taking odd parts after telescoping the exact equality gives
+
+$$
+(2^a+1)\operatorname{odd}(Q+1)=Q\prod_i t_i,
+$$
+
+where $\operatorname{odd}(z)$ removes all powers of 2 from $z$. In particular $Q\mid 2^a+1$ by coprimality. For $1\le a\le64$ there are only 21 candidate pairs $(a,Q)$. The integer $(2^a+1)\operatorname{odd}(Q+1)/Q$ must be squarefree and determines all the terminal primes. Starting at a terminal prime $p$, the predecessor must be $\operatorname{odd}(p+1)$ until it equals 1 at a root. Reject any composite predecessor, reused prime, or occurrence of $q$, then check the exact unitary abundancy equality. The [replay](mersenne_one_exception.py) excludes all 21 pairs. It verifies every proposed factorization by multiplication and every prime factor recursively by a multiplicative order certificate.
+
+Consequently **every unitary perfect number with exactly one repeated odd prime base $q$ has a simple odd component $p$ for which the odd part of $p+1$ is composite or equals $q$**. In the absence of such a component, the canonical chains constructed above all start at Mersenne primes, and the classification gives only squarefree odd parts. The classification uses the written reduction and exact arithmetic replay.
