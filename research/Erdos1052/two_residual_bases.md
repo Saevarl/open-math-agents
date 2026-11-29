@@ -47,4 +47,4 @@ x\le\frac{3V}{U-V},\qquad ((U-V)x-V)y=V(x+1).
 $$
 The first inequality follows from $(1+1/x)(1+1/y)\le1+3/x$. Enumerate the possible first prime powers and test the second by exact division. Check that the bases are distinct and their intersection with the seed set is the chosen subset. The checker verifies the cached primality certificates for the binary factors and rechecks the unitary identity for every result. Its complete output is $[6,60,90,87360]$. [Exact enumeration](two_residual_bases.py) [Lean completion identity](two_residual_bases.lean) [Binary factor certificates](binary_seeds_195.json)
 
-The reciprocal estimate leaves open a third distinct prime in $Q$ with unbounded base and exponent. The full finiteness question also permits the number of distinct primes to grow.
+A second deletion estimate closes the three-base case. The same four numbers are the complete list with $\omega(Q)\le3$. [Proof and exact certificate](three_residual_bases.md)
