@@ -20,6 +20,29 @@ This valuation is odd. If the increment $v_p(C)$ is odd, charge $p$ to $I$. Othe
 
 If $C=r^k$ with $r\ne3$ and $S$ is nonempty, the forest has just one terminal, namely $r$. Along this single path each $q\in S$ has exponent one in $a$, and each successive prime $p$ on the path has binary order $2q$ for its predecessor $q$. When $r=5$, five is never a seed at odd $a$ because its binary order is four. Thus $S$ is empty in that case.
 
+## The size of the terminal primes
+
+Let $e_q=v_q(a)$, let $L$ denote the terminal set of the forest, and let $S_0$ be its roots. For nonempty $S$, multiplying the inequalities $p>2q^j$ over every edge, and cancelling the internal vertices, gives the pointwise bound
+$$
+ \prod_{p\in L}p >
+ 2^{\sum_{q\in S}e_q}
+ \prod_{q\in S} q^{e_q(e_q+1)/2-1}\prod_{q\in S_0}q.
+$$
+When $3\nmid C$, the product on the left divides the product of the distinct primes of $C$. Thus the branching also imposes a lower bound on the size of the excess.
+
+There is an unconditional density consequence allowing any number of raised primes. For all but $o(X)$ odd binary exponents $a\le X$, every unitary perfect number with that exponent satisfies, for any fixed $\epsilon>0$ and sufficiently large $X$,
+$$
+ v_3(C)+\#\{p\in I:p>2\exp(\sqrt{\log X})\}
+ \ \ge\ (1/4-\epsilon)\log\log X .
+$$
+With no size threshold on $p$, the coefficient improves to $1/2-\epsilon$. The exceptional set counts binary exponents and is independent of the choice of solution.
+
+To see this, for each odd prime $q\equiv2\pmod3$ fix the least witness $f(q)$ for $j=1$. Then $f(q)>2q$ and $f$ is injective. For any $Y$, a prime $Y<q\le X^{1/4}$ dividing $a$ either has $f(q)\mid a$, or gives a distinct terminal above $2Y$. The expected number of matched pairs $q f(q)\mid a$ for a uniform odd $a\le X$ is bounded by $2\sum_q 1/(q f(q))=O(1)$, using a floor bound for positive multiples. In particular, the proportion with more than $\epsilon\log\log X$ matched pairs tends to zero.
+
+The number of primes $q\equiv2\pmod3$ in that interval dividing $a$ has mean $\sum_q 1/q+o(1)$ and variance at most $\sum_q1/q+O(1)$. Indeed divisibility by an odd integer $d$ has probability $1/d+O(1/X)$ in this sample. For two distinct primes use $d=qq'$ and sum the uniform errors over at most $X^{1/2}$ pairs. With $Y=\exp(\sqrt{\log X})$, Mertens' theorem in the progression $2\bmod3$ gives mean $\tfrac14\log\log X+O(1)$. Taking $Y=3$ instead gives $\tfrac12\log\log X+O(1)$. Chebyshev's inequality and the matched-pair bound prove both assertions. [Williams, Mertens' theorem for arithmetic progressions](https://people.math.carleton.ca/~williams/papers/pdf/057.pdf)
+
+In particular the odd exponents supporting any solution with bounded $v_3(C)+|I|$ have relative density zero. More generally, take any $Y=Y(X)\to\infty$ with $\log Y=o(\log X)$. The mean in the interval is $\tfrac12\log(\log X/\log Y)+O(1)$ and tends to infinity. For each fixed $K$, all but $o(X)$ odd exponents therefore require $v_3(C)+\#\{p\in I:p>2Y\}>K$. This gives a necessary condition for typical odd exponents even when the excess at every nonseed prime is unrestricted.
+
 ## Which primes can be the only raised prime?
 
 **If $C=r^k$, $k\ge1$, then**
