@@ -60,6 +60,40 @@ For nonsquarefree odd part, the exception is a proper odd prime power $Q\ge9$. E
 
 Thus the entire odd product is at most $160/81<256/129$, forcing $a\le6$. Theorem 1 of [Subbarao, Cook, Newberry and Weber](https://www.math.ualberta.ca/~subbarao/documents/Subbarao_Cook_Newberry_Weber1972.pdf) lists all possibilities for these binary exponents. Only 90 has nonsquarefree odd part. The three claimed numbers qualify using the chain $3$, the chain $3,5$, and the singleton $5$ together with $3^2$, respectively.
 
+## Effective enumeration
+
+For a finite chain, its terminal value $x=p_j/2^{S_j}$ has a stronger restriction than $p_0-1<x\le p_0$. For every integer $t\ge0$, the ceiling $\lceil2^t x\rceil$ is even or prime. At an endpoint bit $S_i$ it is $p_i$. Between endpoint bits the inequalities used above apply with a strict lower bound and a weak upper bound, since $y_i<x\le x_i$ for every prefix of a finite chain. Beyond $S_j$ the ceiling is an even multiple of the terminal prime.
+
+For *every* positive rational $R$, some upper prefix $z=\lfloor2^tR\rfloor+1$ is odd and composite. To see this, first find arbitrarily late odd prefixes. If all later prefixes are even, the recurrence for floors forces $F_{s+j}=2^jF_s$ for every $j$ after that point. Dividing by $2^j$ and taking the limit gives $2^sR=F_s$, contrary to $F_s>2^sR$. Apply the earlier modular recurrence to an odd $F_s>1$ beyond the power of 2 in the denominator. A later odd multiple of $F_s$ larger than $F_s$ supplies the composite. A search over $t$ therefore terminates. The interval $(R,z/2^t]$ contains no terminal value of any finite chain.
+
+This produces an algorithm for listing every unitary perfect number for each given $h$. Include the binary component $2^a$ among the additional factors to be selected, so the target for the complete product is exactly 2. Before choosing the chain root, order it and these at most $h+1$ components by their entire values. At a partial product $C<2$, if every remaining value is at least $B>1$, the entire product is at most
+
+$$
+C(1+1/B)^{h+1}(B+1)/(B-1).
+$$
+
+Choose $B$ large enough that this is below 2. The next value, whether a component or the root, has finitely many possibilities. A partial product equal to 2 can terminate immediately if all mandatory choices have been made. A partial product above 2 has no continuation. The empty-chain case uses just the component factors.
+
+Once the root $r$ is fixed, let $C$ be the product of all selected additional factors, including the binary factor if already selected, and set $R=(r+1)C/2$. The completed normalized endpoint must be $x=R\prod(1+1/Q)$ over the remaining components. With no components left, test $x=R$ directly. In lowest terms the denominator must be $2^S$ and the numerator a prime. For $0\le t\le S$, the odd values of $\lceil2^t x\rceil$ reconstruct the entire candidate chain. Check its root, edges, distinct bases, and the exact abundancy equality.
+
+If at least one component remains, then $x>R$. Find the forbidden interval $(R,z/2^t]$ just proved. If at most $b$ components remain, choose $B$ with $2^t R(1+1/B)^b\le z$. The smallest remaining component must be less than $B$. Recurse in increasing order, remembering which components are mandatory. Each step has finite branching and uses up one choice. This argument does not require an a priori bound on the binary exponent.
+
+## Classification with two or three exceptions
+
+For **either two or three** allowed exceptions, the full list is **6, 60, 90 and 87360**. At binary exponent below 8 this follows from the same Theorem 1 cited above. The additional example $87360$ qualifies with chain $3,5$ and exceptions $7,13$.
+
+For $a\ge8$, the following reproducible exact computation excludes all candidates. With at most three odd exceptions their product is at most $C_3=(4/3)(6/5)(8/7)=64/35$, since their bases are distinct odd primes. The required odd product is at least $T=512/257>C_3$, so the chain is nonempty. Its product is at most $(r+1)/(r-1)$, giving $r\le(T+C_3)/(T-C_3)=537/23$. For two exceptions the same calculation gives $r\le577/63$.
+
+[The search](one_chain_search.py) starts at these finitely many prime roots and applies the interval rule to the remaining factors in increasing order. When $R<r-1$, it uses $r-1$ itself as the upper forbidden endpoint. When $R\ge r$, no further component can be added. When the last remaining factor is an odd power $Q$, the dyadic denominator of the final endpoint forces $Q$ to divide the current reduced numerator, since $Q$ is odd and coprime to $Q+1$. All primality tests use exact trial division. The relaxed terminal test only asks for $r-1<x\le r$, a dyadic denominator and a prime numerator. After the interval pruning, no candidate meets these terminal requirements.
+
+| Maximum odd exceptions | States visited for $a\ge8$ | Terminal candidates |
+| --- | ---: | ---: |
+| 1 | 7 | 0 |
+| 2 | 376 | 0 |
+| 3 | 183486 | 0 |
+
+An additional replay selected the binary factor first for each exponent from 8 through 35. It visited 7,386 states. The five surviving dyadic fractions each have an odd composite ceiling at a bit position from 1 through 3, equal to 9 or 21. The increasing-order search above covers all binary exponents.
+
 ## Verification and scope
 
-[The Lean proof](one_chain.lean) verifies the dyadic-prefix obstruction and the irrational limit of the actual finite chain products. The uniform gap, finiteness, reciprocal-sum bound, and the one-exception classification above have written proofs. The irrationality argument concerns one infinite chain. If two disjoint chains both retain infinitely many fixed primes in a limit, each product can be irrational while their product is rational. Controlling these joint limits or the remaining reciprocal sum is an open step toward Erdős #1052.
+[The Lean proof](one_chain.lean) verifies the irrational limit of the chain products, the existence of a forbidden upper prefix for every positive rational, and the restriction on prefixes of finite endpoints. The uniform gap, finiteness, reciprocal-sum bound, the general enumeration algorithm, and the one-exception classification above have written proofs. The two- and three-exception classifications also use the exact Python search. The irrationality argument concerns one infinite chain. If two disjoint chains both retain infinitely many fixed primes in a limit, each product can be irrational while their product is rational. Controlling these joint limits or the remaining reciprocal sum is an open step toward Erdős #1052.

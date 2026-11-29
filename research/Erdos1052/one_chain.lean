@@ -91,6 +91,56 @@ private theorem later_congruent {m d s p v u : ℕ} (hm : 0 < m) (hd : 0 < d)
   have hquot : p+1 ≤ 2^(s+j)*m/d := (Nat.le_div_iff_mul_le hd).mpr (by rw [Nat.mul_comm]; omega)
   unfold upper; omega
 
+/-- Every positive rational admits a finite forbidden upper prefix. This supplies
+a computable right-hand interval containing no normalized finite-chain endpoint. -/
+theorem exists_odd_composite_upper {m d : ℕ} (hm : 0 < m) (hd : 0 < d) :
+    ∃ t, Odd (upper m d t) ∧ ¬ (upper m d t).Prime := by
+  obtain ⟨v,u,hu,he⟩ := Nat.exists_eq_pow_mul_and_not_dvd hd.ne' 2 (by decide)
+  let b := v + 1 + d
+  have large : d < 2^b := lt_of_le_of_lt (by dsimp [b]; omega) (Nat.lt_two_pow_self)
+  have pick : ∃ s, b ≤ s ∧ Odd (upper m d s) := by
+    by_contra! hn
+    have eqn (j) : upper m d (b+j) = 2^j * upper m d b := by
+      induction j with
+      | zero => simp
+      | succ j ih =>
+        have hdro := drop_bits m d (b+j) 1
+        simp only [pow_one] at hdro
+        have hn' := hn (b+j+1) (by omega)
+        obtain ⟨l,hl⟩ := Nat.not_odd_iff_even.mp hn'
+        have pos : 0 < upper m d (b+j+1) := Nat.zero_lt_succ _
+        have posPrev : 0 < upper m d (b+j) := Nat.zero_lt_succ _
+        rw [Nat.add_succ, pow_succ, mul_right_comm, ← ih]
+        change upper m d (b+j+1) = upper m d (b+j) * 2
+        omega
+    have hgap := Nat.lt_mul_div_succ (2^b*m) hd
+    have hmul := Nat.mul_div_le (2^(b+d)*m) d
+    change 2^b*m < d * upper m d b at hgap
+    have eq' := eqn d
+    change 2^(b+d)*m/d+1 = 2^d*upper m d b at eq'
+    rw [pow_add] at eq' hmul
+    have hd' : d < 2^d := Nat.lt_two_pow_self
+    nlinarith [Nat.mul_le_mul_left (2^d) (Nat.succ_le_of_lt hgap),
+      congrArg (fun n : ℕ => n * d) eq']
+  obtain ⟨s,hs,ho⟩ := pick
+  let p := upper m d s
+  have dsmall : d ≤ 2^s*m := le_trans large.le
+    ((Nat.pow_le_pow_right (by decide : 0 < 2) hs).trans (Nat.le_mul_of_pos_right _ hm))
+  have pp : 1 < p := by
+    have := (Nat.le_div_iff_mul_le hd).2 (by simpa using dsmall : 1*d ≤ 2^s*m)
+    dsimp [p,upper]; omega
+  obtain ⟨t,ht,hr⟩ := later_congruent hm hd he hu (by dsimp [b] at hs; omega) ho
+    (Nat.zero_lt_of_lt pp) rfl
+  have hdvd : p ∣ upper m d t := (hr.dvd_iff (dvd_mul_left _ _)).mpr (dvd_refl _)
+  have hodd : Odd (upper m d t) := by
+    apply Nat.not_even_iff_odd.mp
+    intro h
+    have dv : 2 ∣ p := (hr.dvd_iff (dvd_mul_right _ _)).mp (even_iff_two_dvd.mp h)
+    obtain ⟨z,hz⟩ := ho
+    dsimp [p] at dv; omega
+  refine ⟨t,hodd,fun prime => ?_⟩
+  rcases (Nat.dvd_prime prime).mp hdvd with h | h <;> omega
+
 /-- No positive rational has upper dyadic prefixes following an infinite chain of odd primes. -/
 theorem no_rational_prefix_chain {m d : ℕ} (hm : 0 < m) (hd : 0 < d)
     (p s k : ℕ → ℕ) (hs0 : s 0 = 0) (hk : ∀ i, 0 < k i)
@@ -115,6 +165,52 @@ theorem no_rational_prefix_chain {m d : ℕ} (hm : 0 < m) (hd : 0 < d)
   rcases (Nat.dvd_prime prime).mp hdvd with h | h
   · exact (hp i).1.ne_one h
   · omega
+
+/-- A finite chain with root r, terminal prime p, and total binary shift s. -/
+inductive Chain (r : ℕ) : ℕ → ℕ → Prop
+  | root (hp : r.Prime) (ho : Odd r) : Chain r r 0
+  | append {p s} (prev : Chain r p s) {q k : ℕ} (hk : 0 < k)
+      (step : q+1 = 2^k*p) (hp : q.Prime) (ho : Odd q) : Chain r q (s+k)
+
+private def bits (p h : ℕ) := (p-1)/2^h + 1
+
+private theorem bits_add (p a b : ℕ) : bits p (a+b) = bits (bits p a) b := by
+  simp [bits, Nat.div_div_eq_div_mul, pow_add]
+
+private theorem bits_step {p q k h : ℕ} (hpos : 0 < h) (hle : h ≤ k)
+    (he : q+1 = 2^k*p) : bits q h = 2^(k-h)*p := by
+  let v := 2^(k-h)*p
+  have step : q+1 = v*2^h := by
+    calc
+      q+1 = 2^k*p := he
+      _ = 2^(k-h+h)*p := by rw [Nat.sub_add_cancel hle]
+      _ = v*2^h := by dsimp [v]; rw [pow_add]; ring
+  have hv : 0 < v := by by_contra! hz; simp [Nat.eq_zero_of_le_zero hz] at step
+  have htwo : 2 ≤ 2^h := Nat.le_self_pow hpos.ne' _
+  have sub : (v-1)*2^h + 2^h = v*2^h := by
+    rw [← Nat.succ_mul]; congr 1; omega
+  have quot : (q-1)/2^h = v-1 := Nat.div_eq_of_lt_le (by omega) (by
+    rw [show v-1+1=v by omega]; omega)
+  change (q-1)/2^h+1 = v; omega
+
+/-- At every scale up to the terminal shift, the ceiling of the rescaled
+terminal prime is even or prime. Beyond that shift it is an even multiple. -/
+theorem finite_endpoint_prefix {r p s : ℕ} (chain : Chain r p s) {h : ℕ} (hle : h ≤ s) :
+    Even ((p-1)/2^h+1) ∨ ((p-1)/2^h+1).Prime := by
+  change Even (bits p h) ∨ (bits p h).Prime
+  induction chain generalizing h with
+  | root prime odd =>
+    have : h = 0 := by omega
+    simp [this,bits,Nat.sub_add_cancel prime.one_le,prime]
+  | @append p s prev q k hk step hp ho ih =>
+    by_cases h0 : h = 0
+    · simp [h0,bits,Nat.sub_add_cancel hp.one_le,hp]
+    by_cases small : h < k
+    · rw [bits_step (by omega) small.le step]
+      exact Or.inl ((even_two.pow_of_ne_zero (by omega : k-h ≠ 0)).mul_right _)
+    obtain ⟨j,hj⟩ := Nat.exists_eq_add_of_le (by omega : k ≤ h)
+    rw [hj,bits_add,bits_step hk (le_refl k) step,Nat.sub_self,pow_zero,one_mul]
+    exact ih (by omega)
 
 open Filter Topology
 
@@ -205,3 +301,7 @@ end OMA.OneChain
 #print axioms OMA.OneChain.irrational_normalized_limit
 
 #print axioms OMA.OneChain.irrational_chain_product
+
+#print axioms OMA.OneChain.exists_odd_composite_upper
+
+#print axioms OMA.OneChain.finite_endpoint_prefix
