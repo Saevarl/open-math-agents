@@ -6,7 +6,7 @@ $$
    \sum_{\substack{p\in S\\2^D\mid e_p}}\frac1p
  \ \ge\ \frac1{1+2^{D-1}}.
 $$
-In particular, if the powers of 2 dividing the odd-prime exponents are bounded, there is a bound for the least odd prime. The conclusion also applies when the total reciprocal sum of primes with exponents divisible by one fixed $2^D$ is bounded. This is a restriction on a hypothetical sequence. Its existence and the case of a fixed small prime divisor remain open in this argument.
+In particular, if the powers of 2 dividing the odd-prime exponents are bounded, there is a bound for the least odd prime. The conclusion also applies when the total reciprocal sum of primes with exponents divisible by one fixed $2^D$ is bounded. This is a restriction on a hypothetical sequence. The conclusion extends past any prescribed finite set of small primes, as proved below. Finiteness itself remains open.
 
 ## A sieve for each exponent class
 
@@ -52,5 +52,13 @@ $$
 since every unitary perfect number is even. [Subbarao and Warren, Theorem 1 and the product formula](https://doi.org/10.4153/CMB-1966-018-4)
 
 Now fix $0<\alpha<1/(1+2^{D-1})$. The last bound guarantees a first prime $T\in S$ at which the partial reciprocal sum reaches $\alpha\log\log L$. Its overshoot is at most $1/L$. Choose $\epsilon>0$ so $(1+\epsilon)(1+2^{D-1})\alpha<1$. By (1), for each $d=0,\ldots,D-1$ the reciprocal sum in that class up to $T$ tends to zero. These finitely many classes exhaust the exponents not divisible by $2^D$. The remaining primes up to $T$ therefore contribute at least $\alpha\log\log L-o(1)$. Taking $\alpha$ up to the stated constant proves the assertion.
+
+## Removing any fixed finite set of primes
+
+Fix a finite set $F$ of odd primes. The same liminf bound holds with $L=\min(S\setminus F)$ and with primes of $F$ omitted from the sum, along any sequence for which this minimum exists and tends to infinity. In the sieve, discard $F$ at the outset, at a constant multiplicative cost depending on $F$ and $d$. Use $S_T=(S\setminus F)\cap[1,T]$. Equation (1) holds with these conventions.
+
+The only other change is the lower bound on the abundancy contributed outside $F$. This contribution stays bounded away from 1 along the sequence. To prove this, suppose it tends to 1 on a subsequence. The binary exponents tend to infinity since there are only finitely many unitary perfect numbers with a given binary exponent. For each of the finitely many primes of $F$, take a further subsequence on which it is absent, has a fixed positive exponent, or has exponent tending to infinity. The unitary balance now forces the product over the fixed positive exponents to equal 2. For a product of $k$ odd prime-power components this is impossible. With $k\ge2$, the numerator $\prod(p^{e_p}+1)$ is divisible by 4 and twice the denominator is 2 modulo 4. With $k=0$ or $k=1$, the product is strictly less than 2. This contradiction supplies the positive logarithmic gap needed in the threshold argument. [Subbarao and Warren, Theorem 3](https://doi.org/10.4153/CMB-1966-018-4)
+
+For example, fix $D$ and $K$ and restrict to numbers for which the reciprocal sum over odd primes with $2^D\mid e_p$ is at most $K$. For each fixed finite $F$, there is then a finite bound, depending on $F,D,K$, for the least odd prime divisor outside $F$ whenever one exists. Taking $F=\{3\}$ gives a bound on a prime divisor other than 2 and 3, even in a family where every member is divisible by 3.
 
 This is a written proof using published sieve inequalities. It has not been formalized in Lean. Related sieve results for the ordinary divisor sum are in [Fletcher, Nielsen and Ochem, *Sieve Methods for Odd Perfect Numbers*](https://mathdept.byu.edu/~pace/OPNSieves_web.pdf).
