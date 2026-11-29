@@ -45,3 +45,25 @@ Let $D$ now consist just of the other repeated odd primes. For $v_3(n)=2$ the su
 To see this, assume the corresponding mass is at most $d$. All forced odd primes below $1/d$ other than 3 are simple if present. Charge every simple $b\equiv2\bmod3$ separately. The cost of $D$ and its new paths is now at most $[(1-d^2)(1-(4/3)d/(1-d))]^{-1}$, using the square-power estimate.
 
 When $v_3(n)=2$, the simple 5 is spent on 10 and consumes one factor of 3 through 6. At most one other simple prime $2\bmod3$ occurs, and its path cost is at most the bound at 11. When $v_3(n)=3$, the Mersenne path at 7 terminates on account of 28. At most three bad simple primes can occur. If 17 is one of them, it uses two factors of 3 through 18 and there is at most one other. Otherwise the three path bounds are at most those for 5, 11, and the worst prime starting at 23. For the latter try 23 and 29, then use the decreasing coarse bound starting at 41. When $v_3(n)=4$, the simple 41 is spent on 82 and itself spends 7 through 42. It uses one factor of 3, leaving the same three-factor budget. The factor $(82/81)(42/41)=28/27$ explains why the last two numerical bounds agree. [Exact comparisons](exceptional_mass.py)
+
+## How small an exceptional prime must occur
+
+There are absolute constants $C,B>0$ such that the least element of $E$ is at most $C(\log(3+a))^B$ for every unitary perfect number with $a\ge7$. If $9\mid n$, the same assertion holds for the third least element of $E$. If $v_3(n)$ is 2, 3 or 4, it also holds for the least repeated odd prime other than 3. Here the constants may be enlarged to cover all three assertions.
+
+Let $L$ be the prime whose size is being bounded. We may take $L>120$. The product of the binary factor and the odd component abundancies from primes below $L$ is at most $2-c$ for an absolute $c>0$. For the least member of $E$, the only prime below $L$ to allow separately is 3. Every other odd component there is simple and $1\bmod3$. Each odd prime divisor of its successor is smaller, and 3 cannot divide that successor. Thus the paths formed using only the primes below $L$ have Mersenne roots and product at most $M$. Even $(129/128)(4/3)M$ is below $1.78$.
+
+For the third member of $E$ when 3 repeats, there are only two earlier exceptions. Apply the same product caps as in the two-deletion certificate to this prefix. All parents of a prefix vertex are smaller than it, and each saturation at 5 or 7 used in the table is already valid. If a selected prime is at least 120, its reciprocal fits in the one-deletion budget. If the remaining prime is at least 16, their total fits in the zero-deletion budget. The three counts in the certificate each give a uniform strict gap. For the least repeated prime other than 3 when $v_3(n)=2,3,4$, the prefix has no other repeated component. The corresponding three-factor budget argument above gives the uniform gap. Factors from the omitted primes may be discarded for these prefix upper bounds.
+
+Repeated components based at primes at least $L$ contribute at most $\sum_{j\ge L}j^{-2}=O(1/L)$ to the log abundancy. Since the full abundancy is two, the simple primes $p\ge L$ dividing $n$ have $\sum 1/p\ge\eta$ for some absolute $\eta>0$ and all sufficiently large $L$.
+
+The sum of reciprocals of the prime divisors of $n$ below $L$ is bounded by an absolute constant. Indeed there are at most two repeated bases in this prefix besides 3, while the simple primes satisfy $\sum_{p\parallel n}1/p\le2\log2$ by $\log(1+1/p)\ge1/(2p)$ and the abundancy identity. For $x\ge L$, sieve the simple primes dividing $n$ in $[L,x]$. They avoid $-1$ modulo every odd prime $l<L$ not dividing $n$, since $p+1\mid2n$. The reciprocal mass of the lost sieve moduli is bounded by the preceding constant. The arithmetic large sieve therefore gives
+$$
+N(x)\ll \frac{x}{\log x\log L}.
+$$
+The denominator calculation is the same as in the earlier small-prime bound, with an absolute bound on the mass of the omitted moduli in place of a bound on their number. [Detailed sieve calculation](small_odd_prime_factors.md#sieve-for-the-primes-occurring-to-the-first-power), [Montgomery’s inequality, Theorem 1](https://ecroot.math.gatech.edu/gallagher.pdf), [prime harmonic estimate](https://people.math.carleton.ca/~williams/papers/pdf/057.pdf)
+
+There are at most $a+1$ odd prime divisors by the binary valuation of the unitary balance. At $X=2(a+1)/\eta$ their reciprocal contribution above $X$ is at most $\eta/2$. Partial summation through $X$ gives
+$$
+\eta/2 \ll \frac{1+\log(\log X/\log L)}{\log L}.
+$$
+This implies $\log X\gg L^b\log L$ for some absolute $b>0$, proving the asserted bounds. In particular it would suffice for full finiteness to prove that $a$ is bounded by a fixed polynomial in the least exceptional prime. The resulting composition bounds $a$ by a power of $\log(3+a)$. The polynomial bound is open. This sieve argument has not been formalized in Lean.
