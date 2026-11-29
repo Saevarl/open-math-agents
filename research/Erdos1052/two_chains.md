@@ -28,6 +28,20 @@ $$
 \sum_{Q\in E}1/Q>\log(1+1/8193).
 $$
 
-For $a\ge12$, the two bounds hold with 2049 in place of 8193. There is no restriction on the number, values or exponents of the removed or remaining components other than the chain condition on the removed primes.
+For $a\ge12$, the two bounds hold with 2049 in place of 8193. The components in $E$ can have arbitrary values and exponents.
 
 Indeed, suppose the remaining product $C$ were at most the claimed threshold. In particular $C\le10/9$, so the same argument bounds the two roots. With at most one nonempty chain the full odd product would already be at most $(16/9)(10/9)<512/257$. For two nonempty chains replace $1+1/Q$ in the large-power bands by $C$. Only the real interval $1\le C\le1+1/B$ was used. The largest required $B$ over all root pairs in the five bands was respectively 8193, 4097, 4097, 4097 and 2049. Consequently all pairs are excluded. Taking logarithms proves the reciprocal-sum bound.
+
+## Three disjoint chains
+
+For any unitary perfect number with binary exponent $a$, remove up to three disjoint chains and let $E$ consist of the remaining odd components. Then
+
+$$
+(1+2^{-a})\prod_{Q\in E}(1+1/Q)>1+2^{-25}.
+$$
+
+In particular, for $a\ge27$ the reciprocal sum outside the three chains exceeds $\log(1+2^{-27})$. This includes numbers with arbitrarily many odd prime-power components of arbitrary exponents.
+
+Write $C$ for the left side and assume $C\le1+2^{-25}$. This implies $a\ge25$, so the previous two-chain bound deals with fewer than three nonempty chains. Order the three roots $r<s<w$. If $r\ge7$, distinctness gives $s\ge11,w\ge13$ and the product of the three chains times $C$ is at most $(8/6)(12/10)(14/12)C<2$. Thus $r=3$ or $5$. Write $M_r=16/9$ or $3/2$ respectively. The inequality $M_r((s+1)/(s-1))^2 C\ge2$ bounds the second root, leaving 12 root pairs.
+
+For each pair the [three-chain search](three_chain_search.py) bounds the third root. If $w\ge B$, its chain contributes at most $(B+1)/(B-1)$. The previous rectangle test excludes $xy$ from the closed interval with lower endpoint $(r+1)(s+1)/2$ and upper endpoint obtained by multiplying this by $(1+2^{-25})(B+1)/(B-1)$. The largest required $B$ is 4097. For the 793 remaining triples, run the same subdivision in three dimensions. At depth $t$ the product of the three upper cell endpoints has denominator $8^t$. Every newly encountered odd ceiling is a prime of its chain. Rejecting an already used odd ceiling therefore preserves every triple of disjoint chains. Every candidate box is excluded by depth 32. This is a finite exact computation using the same Lean-verified prefix restriction. Taking logarithms and using $(1+2^{-27})^2<1+2^{-25}$ gives the stated reciprocal bound.
