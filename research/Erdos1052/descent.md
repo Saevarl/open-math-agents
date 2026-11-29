@@ -45,3 +45,26 @@ The general divisibility theorems have Lean kernel proofs. The explicit cutoff u
 ```sh
 python3 research/Erdos1052/descent_cutoff.py 1048576 research/Erdos1052/descent_cutoff_1048576.json
 ```
+
+## Replaying the Lean proofs
+
+In the existing OMA checkout after setup and building the merged reduction for Erdős #1052 R1, run the following from the repository root. The temporary directory holds the three imported research modules.
+
+```sh
+(
+  cd .oma/formal-conjectures || exit 1
+  cache=$(mktemp -d)
+  trap 'rm -rf -- "$cache"' EXIT
+  export PATH="$HOME/.elan/bin:$PATH"
+  for module in support_cuts descent seed_primes; do
+    lake env lean --root=../../research/Erdos1052 -o "$cache/$module.olean" \
+      "../../research/Erdos1052/$module.lean" || exit 1
+  done
+  for module in large_return nonseed_count component_size; do
+    lake env bash -c 'export LEAN_PATH="$1:$LEAN_PATH"; lean "$2"' _ \
+      "$cache" "../../research/Erdos1052/$module.lean" || exit 1
+  done
+)
+```
+
+The axiom output for the main theorems contains only propositional extensionality, classical choice and quotient soundness.

@@ -97,3 +97,9 @@ Nine exponents needed additional prime certificates. PARI/GP generated elliptic-
 ```sh
 python3 research/Erdos1052/outside_seed.py 1000 research/Erdos1052/outside_seed_1000.json
 ```
+
+At **2048** the same checker again returns exactly the five known numbers. The binary bound is 752. The certificate supplies 709 individual exclusion witnesses, five binary-count exclusions, and 38 full seed factorizations. The final search visits 100,123 states. Thus a sixth number must have an odd prime **above 2048 outside its binary successor**. Wrapped decimals in the Cunningham tables were reassembled before testing as factors. For odd $k$, the two integers $2^k+1\pm2^{(k+1)/2}$ also supply candidates for $2^{2k}+1$. The replay verifies primality and divisibility independently of how the candidates were found. [Certificate through 2048](outside_seed_2048.json)
+
+```sh
+python3 research/Erdos1052/outside_seed.py 2048 research/Erdos1052/outside_seed_2048.json
+```
