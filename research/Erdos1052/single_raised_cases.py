@@ -109,7 +109,7 @@ def fixed_exponent(a, r):
     return nodes, hits
 
 
-def high_exponent(r, t):
+def high_exponent(r, t, *, omit_simple_three=False):
     """For even a the seed supplies three. t=4 includes every multiple of sixteen."""
     step = 2**t
     known_seed = {0: 3, 1: 5, 2: 17, 3: 257}.get(t)
@@ -133,6 +133,8 @@ def high_exponent(r, t):
         left = 2*binary*num
         bound = next_bound(r, left, left-(binary+1)*den, len(free))
         for x, unused in successors(last, free, bound, r):
+            if x == 3 and omit_simple_three:
+                continue
             if x == r or gcd(x, num) != 1 or 2*num*x <= den*(x+1):
                 continue
             supplies_three = (x+1) % 3 == 0
@@ -175,3 +177,7 @@ if __name__ == '__main__':
             assert not hits, (r, t, hits)
             totals[t] += states
     print('Odd, twice odd, four times odd, eight times odd, divisible by sixteen', totals)
+
+    states, hits = high_exponent(5, 0, omit_simple_three=True)
+    assert not hits
+    print('Odd exponent, only five raised, no simple three', states)

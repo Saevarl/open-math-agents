@@ -20,6 +20,10 @@ This valuation is odd. If the increment $v_p(C)$ is odd, charge $p$ to $I$. Othe
 
 If $C=r^k$ with $r\ne3$ and $S$ is nonempty, the forest has just one terminal, namely $r$. Along this single path each $q\in S$ has exponent one in $a$, and each successive prime $p$ on the path has binary order $2q$ for its predecessor $q$. When $r=5$, five is never a seed at odd $a$ because its binary order is four. Thus $S$ is empty in that case.
 
+In fact, if $C=5^j$ and $a$ is odd, **every prime divisor of $a$ is one modulo three**. It remains to exclude three. The small-exponent enumeration below excludes all such solutions at $a<16$. For $a\ge16$, if $3\mid a$ then $v_3(B)=1+v_3(a)\ge2$. Three is unraised, so the simple component 3 is absent. Repeat the odd-exponent search below with five reserved at unrestricted multiplicity and omit the single candidate $x=3$. All 89 states close. In particular the full component at three in any such solution must be exactly 3. [Finite search](single_raised_cases.py)
+
+The modulo-four count gives an exponential lower bound for the excess even when there are arbitrarily many raised primes. [Squarefree layers and return valuations](squarefree_exponent_layers.md)
+
 ## The size of the terminal primes
 
 Let $e_q=v_q(a)$, let $L$ denote the terminal set of the forest, and let $S_0$ be its roots. For nonempty $S$, multiplying the inequalities $p>2q^j$ over every edge, and cancelling the internal vertices, gives the pointwise bound
