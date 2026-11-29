@@ -63,7 +63,7 @@ private theorem weight_step {b : Bool} {p c : ℕ} (prime : p.Prime) (odd : p%2=
 
 private noncomputable def pureBound (three : Bool) : ℝ := if three then 224/125 else 168/125
 
-private noncomputable def cutSeven (s : Bool) : ℝ := if s then 51/64 else 1
+noncomputable def cutSeven (s : Bool) : ℝ := if s then 51/64 else 1
 
 private def WeightedBudget (B : Finset ℕ) (w : ℕ → ℝ) (D : ℝ) : Prop :=
   ∀ T : Finset ℕ, (∀ p ∈ T, p.Prime) → (∀ p ∈ T, p ∉ B) →
@@ -321,10 +321,10 @@ theorem missing_three {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (absent : ¬3
 
 open OMA.SourceMass (euler reciprocal twisted)
 
-private noncomputable def coefficient (C : Finset ℕ) : ℝ :=
+noncomputable def coefficient (C : Finset ℕ) : ℝ :=
   euler C reciprocal + (1/3:ℝ)*euler C twisted
 
-private noncomputable def squareProduct (C : Finset ℕ) : ℝ :=
+noncomputable def squareProduct (C : Finset ℕ) : ℝ :=
   ∏ p ∈ C, (1+((p:ℝ)^2)⁻¹)
 
 private noncomputable def allowance (C : Finset ℕ) (d : ℝ) : ℝ :=
@@ -506,6 +506,33 @@ private theorem least_from_mass {S : Finset ℕ} {a b : ℕ} (ha : 0 < a) (hb : 
   have low := (div_lt_div_iff₀ (show (0:ℝ)<b by positivity) pos).mp (mass.trans_le ub)
   exact ⟨q,mem,least,by exact_mod_cast (by linarith : (a:ℝ)*q < b*S.card)⟩
 
+theorem first_three_from_mass {S : Finset ℕ} {a b c d : ℕ}
+    (apos : 0 < a) (bpos : 0 < b) (cpos : 0 < c) (dpos : 0 < d) (pr : ∀ p ∈ S, p.Prime)
+    (total : (a:ℝ)/b < ∑ t ∈ S, (t:ℝ)⁻¹)
+    (one : ∀ p ∈ S, 1/(c:ℝ) < ∑ t ∈ S.erase p, (t:ℝ)⁻¹)
+    (two : ∀ p ∈ S, ∀ q ∈ S, p < q → 1/(d:ℝ) < ∑ t ∈ S \ {p,q}, (t:ℝ)⁻¹) :
+    ∃ p ∈ S, ∃ q ∈ S, ∃ r ∈ S, p < q ∧ q < r ∧ (∀ t ∈ S, p ≤ t) ∧
+      (∀ t ∈ S.erase p, q ≤ t) ∧ (∀ t ∈ S \ {p,q}, r ≤ t) ∧
+      a*p < b*S.card ∧ q < c*(S.card-1) ∧ r < d*(S.card-2) := by
+  obtain ⟨p,pm,minp,pb⟩ := least_from_mass (a := a) (b := b) apos bpos
+    pr total
+  obtain ⟨q,qm,minq,qb⟩ := least_from_mass (S := S.erase p) (a := 1) (b := c) (by decide) cpos
+    (fun x hx ↦ pr x (Finset.mem_of_mem_erase hx)) (by simpa using one p pm)
+  have qo := Finset.mem_erase.mp qm
+  have pq := lt_of_le_of_ne (minp q qo.2) (Ne.symm qo.1)
+  obtain ⟨r,rm,minr,rb⟩ := least_from_mass (S := S \ {p,q}) (a := 1) (b := d) (by decide) dpos
+    (fun x hx ↦ pr x (Finset.mem_sdiff.mp hx).1) (by simpa using two p pm q qo.2 pq)
+  have ro := Finset.mem_sdiff.mp rm
+  have neq : r ≠ p ∧ r ≠ q := by simpa using ro.2
+  have qr := lt_of_le_of_ne (minq r (Finset.mem_erase.mpr ⟨neq.1,ro.1⟩)) (Ne.symm neq.2)
+  have ct : (S \ {p,q}).card = S.card-2 := by
+    rw [Finset.pair_comm,Finset.sdiff_insert,Finset.sdiff_singleton_eq_erase,
+      Finset.card_erase_of_mem qm,Finset.card_erase_of_mem pm]
+    omega
+  rw [one_mul,Finset.card_erase_of_mem pm] at qb
+  rw [one_mul,ct] at rb
+  exact ⟨p,pm,q,qo.2,r,ro.1,pq,qr,minp,minq,minr,pb,qb,rb⟩
+
 /-- The first three repeated odd primes lie in finite ranges at every fixed
 repeated-base count, including when 5 divides the unitary perfect number. -/
 theorem missing_three_first_three {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (absent : ¬3 ∣ n) :
@@ -513,25 +540,13 @@ theorem missing_three_first_three {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (
       (∀ t ∈ bases n, p ≤ t) ∧ (∀ t ∈ (bases n).erase p, q ≤ t) ∧
       (∀ t ∈ bases n \ {p,q}, r ≤ t) ∧ 5*p < 27*(bases n).card ∧
       q < 20*((bases n).card-1) ∧ r < 128*((bases n).card-2) := by
-  have pr (p : ℕ) (hp : p ∈ bases n) := ((bases_spec h.2.ne' p).mp hp).1
-  obtain ⟨p,pm,minp,pb⟩ := least_from_mass (a := 5) (b := 27) (by decide) (by decide)
-    pr (missing_three h absent)
-  obtain ⟨q,qm,minq,qb⟩ := least_from_mass (S := (bases n).erase p) (a := 1) (b := 20) (by decide) (by decide)
-    (fun x hx ↦ pr x (Finset.mem_of_mem_erase hx)) (by simpa using missing_three_erase_one h absent pm)
-  have qo := Finset.mem_erase.mp qm
-  have pq := lt_of_le_of_ne (minp q qo.2) (Ne.symm qo.1)
-  obtain ⟨r,rm,minr,rb⟩ := least_from_mass (S := bases n \ {p,q}) (a := 1) (b := 128) (by decide) (by decide)
-    (fun x hx ↦ pr x (Finset.mem_sdiff.mp hx).1) (by simpa using missing_three_erase_two h absent pm qo.2 pq)
-  have ro := Finset.mem_sdiff.mp rm
-  have neq : r ≠ p ∧ r ≠ q := by simpa using ro.2
-  have qr := lt_of_le_of_ne (minq r (Finset.mem_erase.mpr ⟨neq.1,ro.1⟩)) (Ne.symm neq.2)
-  have ct : (bases n \ {p,q}).card = (bases n).card-2 := by
-    rw [Finset.pair_comm,Finset.sdiff_insert,Finset.sdiff_singleton_eq_erase,
-      Finset.card_erase_of_mem qm,Finset.card_erase_of_mem pm]
-    omega
-  rw [one_mul,Finset.card_erase_of_mem pm] at qb
-  rw [one_mul,ct] at rb
-  exact ⟨p,pm,q,qo.2,r,ro.1,pq,qr,minp,minq,minr,pb,qb,rb⟩
+  apply first_three_from_mass (by decide) (by decide) (by decide) (by decide)
+    (fun p hp ↦ ((bases_spec h.2.ne' p).mp hp).1)
+  · simpa [harmonic] using missing_three h absent
+  · intro p hp
+    simpa using missing_three_erase_one h absent hp
+  · intro p hp q hq lt
+    simpa using missing_three_erase_two h absent hp hq lt
 
 /-- With odd binary exponent at least seven, deleting any repeated prime
 at least seven still leaves positive reciprocal mass of other repeated primes. -/
