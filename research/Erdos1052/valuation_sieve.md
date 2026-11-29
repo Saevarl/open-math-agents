@@ -59,3 +59,25 @@ $$
 Choose $\log\log X=A/\rho+1$. Each of the $D$ sums in (4) is $O(1)$. The primes up to $X$, over all classes combined, have reciprocal sum at most $\log\log X+O(1)$. Beyond $X$ the deep-exponent class contributes at most $H_D$. Adding the bounds proves (2). For $D=1$ one has $\rho^{-1}=l_0-1$, giving (1).
 
 The [simultaneous approximation construction](local_approximation.md) tests the regime where all fixed prime valuations diverge and $H_1=0$. It gives deficient numbers passing every prescribed finite collection of local tests, with a single prime left in the reduced denominator of their normalized abundancy.
+
+## Bounds on whole odd prime-power components
+
+Order the odd prime powers $p^{e_p}\parallel n$ by their **values**, and let $Q_j$ be the $j$th one when it exists. For every fixed $j,D$ and choice of the witness primes above,
+$$
+ \log Q_j\ll_{j,D,l_0,\ldots,l_{D-1}} e^{H_D/\rho}\bigl(\log(3+V)\bigr)^{1/\rho}. \tag{5}
+$$
+For one odd prime $l$ this gives
+$$
+ \log Q_j\ll_{j,l} e^{(l-1)H_1}\bigl(\log(3+v_l(n))\bigr)^{l-1}.
+$$
+In particular, if all odd exponents are odd and $v_3(n)$ is bounded, then $Q_j$ has a uniform bound for every fixed $j$. The same conclusion holds if every odd prime exponent is at most a fixed $E$, allowing all parities. For this case choose $2^D>E$ and any fixed system of witnesses. Then $H_D=0$ and $V\le DE$. Neither conclusion requires a bound for the exponent of 2.
+
+To prove (5), discard the first $j-1$ components. Uniformly for all sufficiently large binary exponents, the remaining odd components contribute at least $\delta_j>0$ to the log of unitary abundancy. Indeed, the possible products of at most $j-1$ factors from the compact set $\{1\}\cup\{1+1/t:t\ge3\text{ odd}\}$ form a compact set missing 2. A product with at least two nontrivial factors has numerator divisible by 4 and odd denominator, while a product with at most one is at most $4/3$. The full odd product tends to 2 as the binary exponent increases. Bounded binary exponents give only finitely many unitary perfect numbers and are absorbed by increasing the constant. [Proof of the compact gap and the fixed-exponent finiteness reference](small_odd_prime_factors.md)
+
+Put $T=Q_j$. Among the remaining components the primes $p\le\sqrt T$ contribute at most $T^{-1/2}$ in total, since each entire component is at least $T$. The repeated primes $p>\sqrt T$ contribute $O(T^{-1/2})$ by comparison with the sum of the reciprocal squares of integers. The simple primes $p>\sqrt T$ belong to the class $d=0$ in (4), so their contribution is at most $C e^A/(\log T)^\rho$. Hence
+$$
+ \delta_j\le O(T^{-1/2})+ C e^A/(\log T)^\rho.
+$$
+This proves (5), including bounded $T$ upon increasing the constant.
+
+It follows that a hypothetical infinite sequence of distinct solutions with bounded odd exponents contains a subsequence sharing infinitely many fixed exact odd prime powers in the following sense: for each $j$, the first $j$ components eventually stabilize along the subsequence. Indeed the number of odd components tends to infinity by the fixed-number-of-prime-factors finiteness theorem, and each sorted component takes only finitely many values by (5). The limit has odd abundancy product 2. To see the product identity, the same estimate bounds the total contribution of all components of value at least $T$ uniformly by $O(T^{-1/2})+C/(\log T)^\rho$ in this bounded-exponent family. The binary exponents tend to infinity. These conclusions also hold for any family with bounded $V$ and bounded $H_D$.
