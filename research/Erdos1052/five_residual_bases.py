@@ -1,6 +1,6 @@
 """Exact reciprocal certificate and prime-power search for five residual bases."""
 from collections import Counter
-from functools import cache
+from functools import cache, lru_cache
 from itertools import combinations, product
 import json
 from math import prod
@@ -30,8 +30,8 @@ def order_level(p):
     return level, pow(2,2**level,p) == 1
 
 
-@cache
-def level_rows(primes):
+@lru_cache(maxsize=256)
+def level_rows(primes, limit=ROW_LIMIT):
     rows = []
     def extend(index, value, exponents):
         if index == len(primes):
@@ -41,7 +41,7 @@ def level_rows(primes):
                 rows.append((value,exponents,base,level))
             return
         exponent = 0
-        while value <= ROW_LIMIT:
+        while value <= limit:
             extend(index+1,value,exponents+(exponent,))
             exponent += 1
             value *= primes[index]
@@ -50,9 +50,9 @@ def level_rows(primes):
     return sorted(rows)
 
 
-def exponent_options(p, primes):
+def exponent_options(p, primes, short=SHORT_LIMIT):
     x, e = p, 1
-    while x <= SHORT_LIMIT:
+    while x <= short:
         odd = x+1
         while odd % 2 == 0:
             odd //= 2
@@ -66,17 +66,17 @@ def exponent_options(p, primes):
     yield 0
 
 
-def refined_bound(primes):
-    rows = level_rows(primes)
+def refined_bound(primes, gap=GAP, short=SHORT_LIMIT, row_limit=ROW_LIMIT):
+    rows = level_rows(primes,row_limit)
     levels = {s for _,_,_,s in rows if s}
     # None also covers all unlisted levels without assuming any forced seed.
-    for exponents in product(*(exponent_options(p,primes) for p in primes)):
+    for exponents in product(*(exponent_options(p,primes,short) for p in primes)):
         low = high = SCALE
         capacity = list(exponents)
         for p,e in zip(primes,exponents):
             if not e:
                 x = p
-                while x <= SHORT_LIMIT:
+                while x <= short:
                     x *= p
                 low = low*x//(x+1)
                 continue
@@ -116,7 +116,7 @@ def refined_bound(primes):
             if level == 1 and 3 not in primes:
                 allowed.insert(0,(4,(0,)*len(primes),3))
             assert 0 <= tail < SCALE
-            if not subset_check(allowed,exponents,room,low,high,tail,SCALE//2+GAP):
+            if not subset_check(allowed,exponents,room,low,high,tail,SCALE//2+gap):
                 return False
     return True
 
@@ -171,7 +171,7 @@ def binary_weight(x):
     return ((x+1) & -(x+1)).bit_length()-1
 
 
-def classify():
+def classify(max_exponent=171, max_bases=5, weight_start=17, weight_bound=76):
     data = json.loads(Path(__file__).with_name('binary_seeds_195.json').read_text())
     certify = prime_verifier(data['primes'])
     visits = 0
@@ -217,15 +217,15 @@ def classify():
             raise_requirements(updated,x)
             visit(a,U*x,V*(x+1),k-1,x+2,{**known,p:x},updated,weight+binary_weight(x))
 
-    for a in range(1,172):
+    for a in range(1,max_exponent+1):
         seed = Counter(data['seeds'][str(a)])
         for p in seed:
             certify(p)
         powers = {p:p**e for p,e in seed.items()}
         assert prod(powers.values()) == 2**a+1
-        if a >= 17 and a+1 > 2*len(seed)+76:
+        if a >= weight_start and a+1 > 2*len(seed)+weight_bound:
             continue
-        for size in range(min(5,len(seed))+1):
+        for size in range(min(max_bases,len(seed))+1):
             for raised in combinations(seed,size):
                 known = {p:x for p,x in powers.items() if p not in raised}
                 needed = powers.copy()
@@ -234,12 +234,13 @@ def classify():
                 U = 2**(a+1)*prod(known.values())
                 V = (2**a+1)*prod(x+1 for x in known.values())
                 weight = sum(map(binary_weight,known.values()))
-                for k in range(size,6):
+                for k in range(size,max_bases+1):
                     visit(a,U,V,k,3,known,needed,weight)
-    assert sorted(found) == [6,60,90,87360]
     return visits, sorted(found)
 
 
 if __name__ == '__main__':
     print('prefixes and refined quadruples:',*check_quadruples())
-    print('completion nodes and solutions:',*classify())
+    visits, solutions = classify()
+    assert solutions == [6,60,90,87360]
+    print('completion nodes and solutions:', visits, solutions)

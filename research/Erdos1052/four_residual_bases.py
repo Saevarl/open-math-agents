@@ -1,5 +1,5 @@
 """Check the inverse products after deleting three primes from the odd quotient."""
-from functools import cache
+from functools import lru_cache
 from itertools import product
 
 from smooth_support import primes_up_to
@@ -15,11 +15,11 @@ def ceil_ratio(numerator, denominator):
     return -(-numerator//denominator)
 
 
-def exponent_options(p, primes):
+def exponent_options(p, primes, short=SHORT):
     # Zero represents the case p^e > SHORT.
     yield 0
     power, exponent = p, 1
-    while power <= SHORT:
+    while power <= short:
         odd = power+1
         while odd % 2 == 0:
             odd //= 2
@@ -44,7 +44,7 @@ def reciprocal_mass(primes, exponents):
     return ceil_ratio(3*(num-den)*SCALE,4*den)
 
 
-@cache
+@lru_cache(maxsize=512)
 def seed_rows(primes):
     rows = []
     def extend(index, row, powers):
@@ -85,14 +85,14 @@ def subset_check(rows, exponents, room, low, high, tail, target):
     return visit(0,SCALE,high,room,set())
 
 
-def separates(primes, gap):
+def separates(primes, gap, short=SHORT):
     target = SCALE//2+gap
-    for exponents in product(*(exponent_options(p,primes) for p in primes)):
+    for exponents in product(*(exponent_options(p,primes,short) for p in primes)):
         low = high = SCALE
         room = list(exponents)
         for p,e in zip(primes,exponents):
             if not e:
-                low = low*SHORT//(SHORT+1)
+                low = low*short//(short+1)
                 continue
             x = p**e
             low = low*x//(x+1)
