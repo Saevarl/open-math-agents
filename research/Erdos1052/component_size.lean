@@ -94,5 +94,24 @@ theorem completion_bound (xs : List ℕ) {C H D : ℕ} (hd : 0<D)
       _ ≤ ((C*D)^2)^(2^xs.length) := Nat.pow_le_pow_left sq _
       _ = (C*D)^(2^(x::xs).length) := by rw [← pow_mul,List.length_cons,pow_succ]; ring_nf
 
+/-- If a forest has abundancy 2X/D in (1,2) and at most I components,
+its full product is bounded in terms of the external denominator and I.
+The integer X may contain contributions sent to other raised trees. -/
+theorem forest_product_bound (xs : List ℕ) {X D I : ℕ}
+    (hx : 0 < X) (hxd : X < D) (hi : 0 < I) (length : xs.length ≤ I)
+    (positive : ∀ x ∈ xs, 0 < x) (order : xs.Pairwise (· ≤ ·))
+    (balance : D * succProd xs = 2 * X * xs.prod) :
+    xs.prod ≤ (2 * I * D) ^ (2 ^ I) := by
+  have bound := completion_bound xs (C := 2*I) hx positive order (by omega) (by omega) balance
+  calc
+    xs.prod ≤ X * xs.prod := Nat.le_mul_of_pos_left _ hx
+    _ ≤ (2*I*X)^(2^xs.length) := bound
+    _ ≤ (2*I*D)^(2^xs.length) :=
+      Nat.pow_le_pow_left (Nat.mul_le_mul_left _ (Nat.le_of_lt hxd)) _
+    _ ≤ (2*I*D)^(2^I) :=
+      Nat.pow_le_pow_right (Nat.mul_pos (Nat.mul_pos (by decide) hi) (by omega))
+        (Nat.pow_le_pow_right (by decide) length)
+
 end OMA.ComponentSize
 #print axioms OMA.ComponentSize.completion_bound
+#print axioms OMA.ComponentSize.forest_product_bound
