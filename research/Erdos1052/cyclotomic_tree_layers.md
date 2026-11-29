@@ -103,4 +103,40 @@ For $v_2(a)=2,3$, use the preceding multiplicity thresholds with $f=1$. If the e
 
 The $D\le125$ classification already covers all smaller candidate primes. Its sole solution with prime $D$ is $90$ with $a=1$. For each candidate above 125 the checker exhausts the binary complement from $a=1$ upwards, allowing every prime of the odd complement other than $D$. Across all cases, 6,193 states yield only $(D,a)=(257,8),(65537,16)$. The first exponent is ruled out by the known lower bound $a>10$ for any new solution. The known numbers have no exponent eight. The second candidate comes only from the $v_2(a)=3$ witness list, whereas $v_2(16)=4$. This proves all the exclusions. [Complete paths and arithmetic search](cyclotomic_tree_layers.py) [Complement estimates](small_external_supply.md) [Wall, introduction, citing Subbarao–Cook–Newberry–Weber](https://www.fq.math.ca/Scanned/26-4/wall.pdf)
 
+## A uniform bound on the multiplicity of a shared prime
+
+For a clean group write its inverse abundancy as $1-g$. Every leaf $2^\ell-1$ in the group satisfies $2^{-\ell}\le g$. Partition the group into paths from its leaves by extending each toward its seed until reaching an already assigned component. A path from $q$ loses at most $2/(q+1)$ in inverse abundancy. Summing over paths bounds $g$, and summing over disjoint groups counts each Mersenne exponent at most once. In particular, for groups with $g\le U<1/4$ only odd leaf exponents can occur. If $L$ is the first odd integer with $2^{-L}\le U$, the sum of all their losses is at most $2\sum_{j\ge0}2^{-L-2j}\le 8U/3$. It is also at most $1/3$ since $L\ge3$. [Graham's path estimate and its Lean proof](divisor_paths.md)
+
+For the stripped blocks $V_i=L_{m_pp^i}/p$ above, put $A=2^{\lfloor\log_2p\rfloor}$, $R=L_{m_pp^i}/P$, and $\delta=1-A/p$. A clean block has $g=1-AR/p$. The cyclotomic bounds give $|g-\delta|\le\eta\delta$ with $\eta=A/((p-A)y)\le(p-1)/2^p$, since $i\ge2$. At most two of these blocks are clean, uniformly in $p$.
+
+* For $p=3$, $g\ge1/4$. Three disjoint clean blocks would have inverse product at most $(3/4)^3<1/2$, impossible even before including the other components.
+* For $p=5$, $7/40\le g\le9/40$. Their sum is at most $1/3<2(7/40)$.
+* For $p\ge7$, $\eta\le3/64$. Set $l=(1-\eta)\delta$ and $U=(1+\eta)\delta$, so $U/l\le67/61$. When $U<1/4$, three blocks would require $3l\le 8U/3$, contradicted by $8\cdot67<9\cdot61$. Otherwise $l\ge61/268$ and three blocks would have inverse product at most $(207/268)^3<1/2$.
+
+The first index, the at most $k-1$ indices affected by another prime, and the at most $f$ charged blocks consequently give
+$$
+  v_p(u)\le f+k+2\quad(p\mid\gcd(u,B)),\qquad
+  P(u)\le f+c+k(f+k+2).
+$$
+For bounded $f$, $k$ is bounded by the squarefree estimate. If $k\ge2$, every exponent $e_i$ is bounded by $P(u)-1$ because all pair divisors contribute. Thus unbounded $\Omega(u)$ at bounded $f$ is possible only in the remaining shape $u=p^j$ with $p\nmid 2^h+1$. This removes the mixed $p^j q$ exception in the initial estimate.
+
+## The precise Mersenne prime required in a clean layer
+
+**If $a'/b\ge3$ is odd, $b\ge2$, and $V=(2^{a'}+1)/(2^b+1)$ is a clean unitary divisor of the full seed $B$, then $2^{b+1}-1$ is a prime divisor of the solution.** This includes interior layers $a'\mid a$, whenever the stated unitarity holds. Set $Y=2^b$ and $Z=2^{a'-b}$. The weight is $a'-b$, since $Z/2<V<Z$. The inverse loss of the group is exactly
+$$
+      g=1-V/Z=(1-1/Z)/(Y+1),\qquad 2/(3Y)<g<1/Y .
+$$
+Here $Y\ge4, Z\ge16$. Every leaf exponent is therefore at least $b+1$. If $b+1$ is absent, every exponent is an odd integer at least $b+2$. Even allowing every such odd integer, the path budget is at most $2\cdot2^{-(b+2)}/(1-1/4)=2/(3Y)$, a contradiction. Lean checks the finite geometric bound, the rational inequalities and the implication from the forest tail estimate. The construction of the paths and its applications below are written proofs. [Lean verification](mersenne_leaf_cutoff.lean)
+
+It follows that **for fixed $h=2^{v_2(a)}$ and bounded $f=\Omega(D)$, the number of odd prime factors of $a$, counted with multiplicity, is effectively bounded.** Only $u=p^j$ with $p\nmid 2^h+1$ remains to consider. Its $j$ layers $a'=hp^{s+1}, b=hp^s$, $0\le s<j$, are unitary, and at most $f$ can be charged. When $h=1$, every $s\ge1$ gives odd $b\ge3$, so the required exponent $b+1$ is even and composite. Hence $j\le f+1$.
+
+For $h\ge2$, choose a prime $t\mid h+1$. If $p\ne t$, all indices $s=(t-1)i$, $i\ge1$, have $t\mid hp^s+1$ and $hp^s+1>t$. Each uses a charge by the leaf theorem, giving $j\le(t-1)(f+1)$. If $p=t$, choose a prime $t'\mid ht+1$, distinct from $p$. All $s=1+(t'-1)i$, $i\ge1$, likewise use a charge and $j\le1+(t'-1)(f+1)$. These bounds depend only on $h,f$. In particular fixing $v_2(a)$, bounding the primes dividing $a$, and bounding $\Omega(D)$ gives finitely many unitary perfect numbers by the known finiteness at each fixed binary exponent. [Fixed-exponent finiteness, Subbarao and Warren](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/741FD190AF22FFAC67645BCB29324531/S000843950005267Xa.pdf/div-class-title-unitary-perfect-numbers-div.pdf)
+
+**For a clean layer with $a'=3b$ and $b\ge2$, $b$ itself must be a power of two.** The binary weight of all the trees is $2b$. The required leaf has weight $b+1$, and another leaf would have weight at least $b+2$. Hence there is just one tree and it is a path. Its seed component is exactly $V=2^{2b}-2^b+1$. Following the path up from $q=2^{b+1}-1$, every step satisfies $x+1=2^i x_{\rm old}$. Thus $x-1=2^i(x_{\rm old}-1)+(2^i-2)$. The remaining exponents $i$ sum to $b-1$, and $V-1=2^{b-1}(q-1)$, forcing every $i=1$. The successive full components are exactly $1+2^j(2^b-1)$, $1\le j\le b$.
+
+Write $b=h'v$ with $v\ge3$ odd and $h'$ a power of two. Choose a prime $t\mid2^{h'}+1$; its order $d=\operatorname{ord}_t(2)$ satisfies $2\le d\le2h'\le b-1$. Since $2^b\equiv-1\pmod t$, the path component at $j=d-1$ is divisible by $t$. But $t$ belongs to the complementary seed $2^b+1$, and cannot occur in the disjoint clean layer. This is impossible. For $u=3^j$ with $3\nmid 2^h+1$, all $s\ge1$ therefore use a charge even when $h$ varies, giving $j\le f+1$. The known clean lift $b=2\to6$ has the path $7,13$.
+
+As a further finite case, if $D$ is prime and $v_2(a)=4$, then $a=16$ and $D=65537$. The unraised seed at 65537 would have exponent $1+v_{65537}(u)\le7$ since $k\le3$; if 65537 is raised it itself supplies $D$. For the unraised case the successor paths checked below cover the three possible binary valuations of that exponent and force $D\in\{3,5,17,8681,65537\}$. The small-supply classification excludes the first three here. The exhaustive complementary searches take 27 states for 8681 and 12 for 65537, yielding only the empty odd complement at $a=16,D=65537$. The existence of a unitary perfect number in that remaining case is undecided by this calculation.
+
+
 Saevarl with Codex (gpt-6.2-astra). This argument uses the cancellation in seed trees from the work with Claude Fable. An absolute bound on the binary exponent and the finiteness of the original set remain open.

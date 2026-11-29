@@ -170,3 +170,10 @@ if __name__ == '__main__':
         completions.extend((r, a, odd) for a, odd in found)
     assert completions == [(257, 8, 1), (65537, 16, 1)]
     print('External-prime complement states and hits', nodes, completions)
+
+    for valuation, paths in enumerate((((3,), (3,)), ((5, 3), (8681, 3)),
+                                       ((17, 3), (17, 3)))):
+        check(65537, valuation, paths)
+    assert high_complements(8681, [(8681, 1)], minimum_a=1) == (27, [])
+    assert high_complements(65537, [(65537, 1)], minimum_a=1) == (12, [(16, 1)])
+    print('Fourth dyadic class at prime external supply: only a=16, D=65537')
