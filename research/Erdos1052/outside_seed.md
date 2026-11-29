@@ -87,3 +87,13 @@ complete seed and divisibility for every individual witness. The checker reprodu
 lemmas have Lean kernel proofs. A uniform bound over
 all unitary perfect numbers is still missing. [Cunningham Project tables](https://homes.cerias.purdue.edu/~ssw/cun/)
 [Arithmetic checker](outside_seed.py) [Certificate data](outside_seed_672.json)
+
+## Extension through 1000
+
+The same classification gives exactly the five known solutions when every odd prime outside the binary successor is at most 1000. This time $a\le423$. There are 388 individual successor witnesses, three binary-count exclusions, and 32 completely factored seeds. The final search visits 29,079 states. Hence **any sixth unitary perfect number has an odd prime above 1000 outside $2^a+1$**. This applies with arbitrary exponents at every prime.
+
+Nine exponents needed additional prime certificates. PARI/GP generated elliptic-curve certificates for the large prime claims. The Python checker verifies the point orders, curve discriminants and invertibility of all denominators using integer arithmetic. For each step it obtains an affine point of exact prime order $q>(N^{1/4}+1)^2$ modulo every prime divisor of $N$. Hasse's bound rules out any prime divisor at most $\sqrt N$. The certificate chains terminate in Lucas-certified primes. [Certificate data](outside_seed_1000.json) [PARI certificate specification](https://pari.math.u-bordeaux.fr/dochtml/html/Arithmetic_functions.html)
+
+```sh
+python3 research/Erdos1052/outside_seed.py 1000 research/Erdos1052/outside_seed_1000.json
+```

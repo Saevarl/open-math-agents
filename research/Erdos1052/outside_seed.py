@@ -3,10 +3,63 @@ import argparse
 import json
 from collections import Counter
 from functools import cache
-from math import gcd, prod
+from math import gcd, isqrt, prod
 from pathlib import Path
 from second_prime import fermat_part, two_part
 from smooth_support import exhaust, primes_up_to, split
+
+
+def elliptic_leaf(root, certificate):
+    """Verify elliptic orders over every prime divisor and return the terminal prime claim."""
+    current = root
+    for n, trace, cofactor, a, (x, y) in certificate:
+        if n != current or n < 3 or n % 2 == 0 or cofactor <= 0:
+            raise ValueError(('invalid elliptic step', n))
+        q, rem = divmod(n+1-trace, cofactor)
+        # This rounded sufficient bound is a little stronger than the Hasse threshold.
+        upper = isqrt(isqrt(n))+1
+        if rem or q >= n or q <= (upper+1)**2:
+            raise ValueError(('invalid elliptic order bound', n, q))
+        x, y = x % n, y % n
+        b = (y*y-x**3-a*x) % n
+        if gcd(4*a**3+27*b*b,n) != 1:
+            raise ValueError(('singular curve', n))
+
+        def add(left, right):
+            if left is None:
+                return right
+            if right is None:
+                return left
+            x1,y1 = left
+            x2,y2 = right
+            if x1 == x2:
+                if (y1+y2) % n == 0:
+                    return None
+                if y1 != y2:
+                    raise ValueError(('incompatible elliptic ordinates', n))
+                slope = (3*x1*x1+a)*pow(2*y1, -1, n) % n
+            else:
+                slope = (y2-y1)*pow(x2-x1, -1, n) % n
+            x3 = (slope*slope-x1-x2) % n
+            return x3, (slope*(x1-x3)-y1) % n
+
+        def multiply(k, point):
+            result = None
+            while k:
+                if k % 2:
+                    result = add(result, point)
+                k //= 2
+                if k:
+                    point = add(point, point)
+            return result
+
+        point = multiply(cofactor, (x,y))
+        if point is None or multiply(q, point) is not None:
+            raise ValueError(('invalid elliptic point order', n))
+        current = q
+    if current >= root:
+        raise ValueError(('empty elliptic certificate', root))
+    return current
 
 
 def prime_verifier(proofs):
@@ -14,7 +67,11 @@ def prime_verifier(proofs):
     def check(q):
         if q == 2:
             return
-        witness, factors = proofs[str(q)]
+        proof = proofs[str(q)]
+        if isinstance(proof, dict):
+            check(elliptic_leaf(q, proof['ecpp']))
+            return
+        witness, factors = proof
         if not (q>2 and all(2<=r<q for r in factors) and prod(factors)==q-1):
             raise ValueError(('invalid predecessor factorization', q))
         for r in set(factors):
