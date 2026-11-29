@@ -1,6 +1,6 @@
 # Classifying small external supply with unrestricted raised primes
 
-**If there is a raised prime and the total external supply $D$ is at most 63, then $n=90$. The same conclusion holds whenever $D$ is a squarefree product of Mersenne primes, with no upper bound on $D$.** Both statements allow arbitrary binary exponents, raised bases and multiplicities. For $90$ the raised component $9$ supplies the simple component $5$, and the binary successor supplies $D=3$. [Definition and computation of external supply](external_supply.md)
+**Among unitary perfect numbers with a raised prime, the complete list for total external supply $D\le125$ is $90$ at $D=3$ and $146361946186458562560000$ at $D=125$. Whenever $D$ is a squarefree product of Mersenne primes, with no upper bound on $D$, only $90$ occurs.** Both statements allow arbitrary binary exponents, raised bases and multiplicities. For $90$ the raised component $9$ supplies the simple component $5$, and the binary successor supplies $D=3$. [Definition and computation of external supply](external_supply.md)
 
 ## Enumerating the odd part of the cut
 
@@ -25,6 +25,16 @@ $$
 For a successor $x+1$ enumerate powers of two times a divisor of $d$ times a subset product from $F$. Test its coprimality to both $N$ and $m$. Any prime power in a seed can enter here. Only a possible simple prime becomes available as a future target. [Path partition and reciprocal estimates](exterior_gap.md)
 
 For $D\le63$ the core search visits 75,715 states. All 13 complementary searches at $a\ge16$ close with zero hits, over 52,386 states together. A separate direct scan without the two-factor shortcut gives the identical 13 cores. These are exact arithmetic checks with Python assertions enabled and GNU factor on PATH. [Reproducible checker](small_external_supply.py)
+
+## Completing the range through 125
+
+A cut can be excluded on either side. The odd core must contain each prime of $D$. Therefore the entire complement avoids these primes even before any core is specified. In the preceding complement calculation, forbid just the prime factors of $D$ and lower the minimum binary exponent to one. For $65\le D\le123$ odd this exhausts all complements except for $D=65,75,81,91,95,99$, where we use the odd-core search instead. These six supplies have zero possible cores in 30,918 states together. For the other supplies the complete complement searches give zero hits in 576,931 states.
+
+For $D=125$, run the complement search first forbidding $5,3$ and then forbidding $5,7$. They close in 11 and 58 states respectively. Hence three and seven both divide the complement $u$. They divide neither $m$ nor any successor $x+1$ in $m$, since the odd part of $\sigma^*(m)$ equals $m/D$. The odd-core search with these exclusions visits 91,218 states and returns exactly
+$$
+                 m=5^4\cdot79\cdot157\cdot313 .
+$$
+Since $C\mid m/\operatorname{rad}(m)=125$, the unrestricted classification for $C\le125$ now applies. Of those five numbers, only two have any raised primes. Direct calculation of external supply on those two gives $3$ and $125$ respectively. [Earlier excess classification](exterior_gap.md) [Complete arithmetic replay](small_external_supply.py)
 
 ## Replacing the raised trees
 

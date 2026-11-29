@@ -47,6 +47,26 @@ When $p\equiv2\pmod3$, this successor supplies a three. Since three is a seed at
 
 This proves the stated inequality. Combined with the usual second-moment estimate for $\omega(a)$ it gives $\log D\ge(\log X)^{\log 2-\epsilon}$ for all but $o(X)$ odd exponents up to $X$ which could support a solution, for each fixed $\epsilon>0$ and sufficiently large $X$. Here the exceptional set is counted among all odd exponents. [Density estimate](squarefree_exponent_layers.md)
 
+## A gap for external supply just below a power of two
+
+Put $H_D=\sum_{p\mid D}1/p$. For every unitary perfect number with nonempty raised support,
+$$
+             H_D>2^{-39}\qquad\text{or}\qquad
+             (2^I-D)/D>2^{-40}.
+$$
+Thus even an arbitrarily large set of raised primes inside $m$ cannot by itself produce a supply $D$ very close below $2^I$ when the primes actually delivering external supply have small reciprocal sum.
+
+Suppose both inequalities fail. Every prime of $D$ is at least $L=2^{39}$. Since $D>1$ and $a\ge I-1$, this implies $a\ge39$. The inverse abundancy of the odd complementary forest is
+$$
+ P_F=\frac{2^{I-1}}D(1+2^{-a})
+    =\tfrac12(1+(2^I-D)/D)(1+2^{-a}).
+$$
+Consequently $1/2<P_F<(1+2^{-38})/2$, as $(1+2^{-39})(1+2^{-40})<1+2^{-38}$.
+
+Apply the uniform reciprocal-gap enumeration to this complementary forest, allowing the primes of $D$ in its successors. Every other odd target is simple, unique and smaller than its supplier. The total inverse-product loss from new leaves with some prime of $D$ in their successors is at most $2H_D/(1-H_D)$. The pure Mersenne leaves and the paths meeting already selected simple targets have the same dyadic bounds used in that enumeration. With $T=2^{38}$ every visited state proves its prefix is above $(1+1/T)/2$ and that another component would have to lie below $2L-1$. Through that bound its successor cannot contain a prime of $D$. The candidate and coprimality tests therefore cover every possible next component of the complement. The known 523-state exhaustion gives a contradiction. This use of the finite certificate depends only on these path conditions and the displayed interval for $P_F$. [Path estimates and numerical inequalities](raised_forest.md) [Lean exhaustion](raised_gap.lean)
+
+In particular, if $D=2^k-b$ with $0<b$ and $2^k>(2^{40}+1)b$, then $H_D>2^{-39}$. The cut with $D\le125$ has also been completely classified for arbitrary binary exponent and raised support. [Classification and replacement of the raised trees](small_external_supply.md)
+
 ## Computation through binary exponent 195
 
 For odd $a$ check $r=3,5$. For even $a$ check $r=3,5,11,17,19,23,41,53,257,641$. The restrictions on $r$ apply for every positive exponent in $C=r^j$. Of 1,166 pairs $(a,r)$, exactly 28 pass the cut test. All have $a\le23$. The fixed-exponent completion search visits 134,660 states on these pairs. For each of the two answers the checker factors $n$, evaluates $\prod_{p\mid n}(p^{v_p(n)}+1)=2n$ directly, and reconstructs $C$. The two triples $(n,a,C)$ are $(90,1,3)$ and $(146361946186458562560000,18,125)$. [Restriction on bases and completion search](odd_exponent_forest.md) [Factor archive and its verification](excess_product.py)
