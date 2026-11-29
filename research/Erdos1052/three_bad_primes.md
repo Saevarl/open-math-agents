@@ -36,3 +36,28 @@ Write $S/P$ for the product of $(p+1)/p$ of included simple primes. If $244S\ge4
 In increasing order of $r$, the five searches close after 10,134, 6,688, 70, 99 and 60 nodes. An independent computation first selected a subset of the small Mersenne roots, bounded all roots from exponent 61 onward together, and then generated individual successors in increasing order. It used a weaker path weight and exact integer comparisons. It closed after 66,700, 39,805, 2,988, 3,656 and 2,464 nodes. The dyadic-window method follows the project work of @adammcarter and @aroth01. [Primary replay](three_bad_primes.py), [earlier search method](three_seven_search.md)
 
 Thus every further unitary perfect number with 3 as its sole repeated odd prime must have at least four simple odd prime divisors congruent to 2 modulo 3. This leaves open both the rest of that family and the original finiteness conjecture.
+
+## An absolute cutoff for the fourth prime
+
+Every member of this family other than 90 has **at least four** odd prime divisors congruent to 2 modulo 3 **at most $2^{64}$**. This cutoff works for arbitrarily large exponents at both 2 and 3. There is also a version allowing other repeated odd primes: if $a\ge128$, $e\ge64$ and their reciprocal sum outside 3 is at most $2^{-70}$, four such simple primes still occur through $2^{64}$.
+
+Put $X=2^{64}$ and suppose there are at most three such primes through $X$. The finite-window calculation still restricts them to the five triples above, since the forbidden list in its tests only reaches 32768. All eliminated pairs have caps below $2(1-7\cdot2^{-70})$. For the version with other repeated primes, remove the marked paths as in the previous paper. The product lost is at most $(1-7\cdot2^{-70})^{-1}$. Every prime through $X$ survives if present since the other repeated bases are larger than $2^{70}$.
+
+In the remaining simple graph every root has $r+1=2^i3^j$. Exactly 1,304 exponent pairs have $2^i3^j\le X+1$. For each such root use the path starting at its first vertex above $X$, if one exists. Add all roots above $X$. The total $2/(s+1)$ over the resulting path starts is at most
+$$
+ w_X=\frac{2\,\#\{(i,j):2^i3^j\le X+1,\ i\ge1,\ j\ge0\}}{X+1}
+       +3-\sum_{2^i3^j\le X+1}\frac2{2^i3^j}.
+$$
+The simple tail product is at most $(1-w_X)^{-1}$. In exact arithmetic,
+$$
+ (1+2^{-128})(1-w_X)^{-1}(1-7\cdot 2^{-70})^{-1}
+ <1+1/(6\cdot10^{15}).
+$$
+
+For $a\ge128$ apply the window search to the prefix ending at $X$. The unknown fourth prime above $X$ and all further vertices fit into this multiplicative allowance. For $e=5$ use the fixed ternary factor and the same 31 and 61 constraints as before. For $e\ge64$ use the interval $1<1+3^{-e}\le1+3^{-64}$, leaving 31 and 61 unconstrained. The latter five searches close after 249,522, 60,137, 123, 163 and 103 nodes. This proves the version allowing additional repeated primes at large exponents.
+
+In the family with 3 alone repeated, the upstream theorem `three_exponent_cases_200` leaves only $5,7,11,13,19$ among $2\le e<64$, apart from $n=90$. At $e=7,11,13,19$ respectively the closure of $3^e+1$ contains the bad primes $137,83,617,131$. None occurs in the five triples. For instance $661\mid3^{11}+1$, $331\mid662$ and $83\mid332$. All four chains are certified by factoring each successor. [Upstream exponent theorem](https://github.com/lefttosolve2/open-math-agents/blob/a10b98857f1e833b98a143bdf3006a874ae8f466/reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.lean)
+
+For $7\le a<128$, factor $2^a+1$ and recursively force the prime divisors of $p+1$ for all forced $p>3$. Two occurrences of a prime above 3 are impossible. Requiring all forced bad primes through $X$ to lie in one of the five triples leaves only $a=7,9,21$. The first two are excluded by the published Theorems 1 and 2. For $a=21$, the binary seed forces $5,11,17,43,271,5419$. With every other bad prime through 32768 forbidden the path cap is below 2 even with the ternary factor bounded by $244/243$; 7 is required as before. Thus this last case is excluded too. The factorization replay checks prime certificates and multiplies the factors back at each step. [Small-exponent classification](https://www.math.ualberta.ca/~subbarao/documents/Subbarao_Cook_Newberry_Weber1972.pdf), [searches and rational tail check](three_bad_primes.py)
+
+There is a smaller cutoff on the active $3^7$ branch. For any $a\ge7$, when $v_3(n)=7$ and $H\le1/8192$, the primes $5,7,23,137,547$ are simple and at least one of **11, 17, 29, 41, 47** divides $n$. Indeed the first two primes follow from the missing-prime bounds, and the last three are forced by $3^7+1$ and its successors. No repeated base in $D$ can enter a successor up to 548. On omitting all five candidates, the graph cap including $(129/128)(2188/2187)$ is less than 1.996919. This is below $2(1-7/8192)$, even allowing the marked factors. In particular the fourth bad prime is at most 137 on this branch, and three bad primes are already at most 47.
