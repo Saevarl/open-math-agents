@@ -56,6 +56,47 @@ theorem eight_repeats_seven {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (hp : 3
   apply le_fact_of_sq h.2.ne' (by norm_num) (by decide)
   exact dvd_two_mul_of_src h q (by rw [one q (simple _ (by decide))]; decide)
 
+/-- The factorization for exponent 19 is due to @adammcarter. The same
+prime factors are forced for every odd multiple of 19 when the intermediate
+prime divisors occur to the first power. -/
+theorem nineteen_core {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (h3 : 3 ∈ n.primeFactors)
+    (res : n.factorization 3 % 38 = 19)
+    (simple : ∀ p ∈ ({2851,101917,131,389,13} : Finset ℕ), n.factorization p ≤ 1) :
+    ({5,7,11,13,23,31,131,389,2851,101917} : Finset ℕ) ⊆ n.primeFactors := by
+  have seed := one_add_pow_dvd_of_odd_mul (z:=3) (e0:=19) res
+  have a := source h h3 (by norm_num : Nat.Prime 2851) (by decide)
+    ((show 2851 ∣ 1+3^19 by decide).trans seed)
+  have b := source h h3 (by norm_num : Nat.Prime 101917) (by decide)
+    ((show 101917 ∣ 1+3^19 by decide).trans seed)
+  have step {p q : ℕ} (hp : p ∈ n.primeFactors) (hs : n.factorization p ≤ 1)
+      (prime : q.Prime) (odd : q ≠ 2) (dv : q ∣ 1+p) : q ∈ n.primeFactors :=
+    source h hp prime odd (by simpa [one hp hs] using dv)
+  have h23 := step a (simple _ (by decide)) (by norm_num : Nat.Prime 23) (by decide) (by decide)
+  have h31 := step a (simple _ (by decide)) (by norm_num : Nat.Prime 31) (by decide) (by decide)
+  have h131 := step b (simple _ (by decide)) (by norm_num : Nat.Prime 131) (by decide) (by decide)
+  have h389 := step b (simple _ (by decide)) (by norm_num : Nat.Prime 389) (by decide) (by decide)
+  have h11 := step h131 (simple _ (by decide)) (by norm_num : Nat.Prime 11) (by decide) (by decide)
+  have h5 := step h389 (simple _ (by decide)) (by norm_num : Nat.Prime 5) (by decide) (by decide)
+  have h13 := step h389 (simple _ (by decide)) (by norm_num : Nat.Prime 13) (by decide) (by decide)
+  have h7 := step h13 (simple _ (by decide)) (by norm_num : Nat.Prime 7) (by decide) (by decide)
+  simpa only [Finset.insert_subset_iff,Finset.singleton_subset_iff] using
+    And.intro h5 ⟨h7,h11,h13,h23,h31,h131,h389,a,b⟩
+
+theorem nineteen_binary_nine {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (h2 : 2 ∈ n.primeFactors) (h389 : 389 ∈ n.primeFactors)
+    (simple : ∀ p ∈ ({5,19,389} : Finset ℕ), n.factorization p ≤ 1) :
+    n.factorization 2 % 18 ≠ 9 := by
+  intro res
+  have seed := one_add_pow_dvd_of_odd_mul (z:=2) (e0:=9) res
+  have h19 := source h h2 (by norm_num : Nat.Prime 19) (by decide)
+    ((show 19 ∣ 1+2^9 by decide).trans seed)
+  have rep := le_fact_of_sq h.2.ne' (by norm_num : Nat.Prime 5) (by decide)
+    (two_src h h19 h389 (by decide)
+      (by rw [one h19 (simple _ (by decide))]; decide)
+      (by rw [one h389 (simple _ (by decide))]; decide))
+  have := simple 5 (by decide)
+  omega
+
 def badPrimes (n : ℕ) := n.primeFactors.filter fun p ↦ p ≠ 2 ∧ p%3=2
 
 theorem ternary_budget {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (hb : 2 ∈ n.primeFactors)
@@ -130,3 +171,5 @@ end OMA.ThreeBadPrimes
 
 #print axioms OMA.ThreeBadPrimes.ternary_budget
 #print axioms OMA.ThreeBadPrimes.five_full_budget
+#print axioms OMA.ThreeBadPrimes.nineteen_core
+#print axioms OMA.ThreeBadPrimes.nineteen_binary_nine

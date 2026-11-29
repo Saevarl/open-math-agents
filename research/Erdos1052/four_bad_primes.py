@@ -35,11 +35,15 @@ def close_core(required, seeds):
 
 
 def candidates(start, available, charge, floor_bad, fixed):
+    budget = charge if isinstance(charge,tuple) else (charge,)
     products = [1]
     for p in available:
         products += [p*u for u in products if p*u<=start]
     values = []
-    for j in ((0, charge) if charge else (0,)):
+    # With no specified charge, allow every positive ternary valuation that
+    # can occur in this window. Each positive valuation consumes one slot.
+    charges = range(start.bit_length()+1) if None in budget else tuple(sorted({0,*budget}))
+    for j in charges:
         for t in products:
             u = t*3**j
             if u>start:
@@ -54,20 +58,27 @@ def candidates(start, available, charge, floor_bad, fixed):
     return tuple(sorted(values))
 
 
-def search(core, exponent, charge, floor_bad, slots=1, seed_modulus=None):
+def search(core, exponent, charge, floor_bad, slots=1, seed_modulus=None,
+           binary=2**128, exact_exponent=True):
     fixed, spent = core
     start_available = tuple(sorted(fixed-spent))
     numerator = prod(p+1 for p in fixed)
     denominator = prod(fixed)
     power = 3**exponent
-    binary = 2**128
+    lower_power = power + int(exact_exponent)
     nodes = 0
-    slots = slots if charge else 0
+    prescribed = isinstance(charge,tuple)
+    if prescribed:
+        budget = charge
+    else:
+        budget = (charge,)*slots if charge != 0 else ()
+    # A reserved binary seed uses a slot of the same charge as its peers.
+    assert seed_modulus is None or not prescribed
 
-    def visit(start, available, num, den, options, slots, seed_seen):
+    def visit(start, available, num, den, options, budget, seed_seen):
         nonlocal nodes
         nodes += 1
-        if (power+1)*num >= 2*power*den:
+        if lower_power*num >= 2*power*den:
             return
         floor = options[0][0] if options else 2*start-1
         mersenne = 2**max(3, floor.bit_length())-1
@@ -79,15 +90,16 @@ def search(core, exponent, charge, floor_bad, slots=1, seed_modulus=None):
             s = first_successor(p,floor)
             top *= s+1
             bottom *= s-1
-        if not seed_seen and slots==0:
+        if not seed_seen and not budget:
             return
-        if slots:
-            # Mark each remaining bad vertex and its descendants. A reserved
-            # seed divisor is spent, so it can have no descendants.
-            s = max(floor,floor_bad+1)
-            paths = slots if seed_seen else slots-1
-            top *= (s+1)**paths
-            bottom *= (s-1)**paths
+        # A reserved binary seed has already been spent. Only the other
+        # vertices need allowances for their descendants.
+        for j in (budget if seed_seen else budget[1:]):
+            lower = max(floor,floor_bad+1)
+            if prescribed:
+                lower = max(lower,2*3**j-1)
+            top *= lower+1
+            bottom *= lower-1
         if not seed_seen:
             lower = max(floor,seed_modulus+1)
             top *= lower+1
@@ -96,17 +108,21 @@ def search(core, exponent, charge, floor_bad, slots=1, seed_modulus=None):
             return
         if not options:
             new = 2*start-1
-            visit(new,available,num,den,candidates(new,available,charge if slots else 0,floor_bad,fixed),slots,seed_seen)
+            visit(new,available,num,den,candidates(new,available,budget,floor_bad,fixed),budget,seed_seen)
             return
         (p,paid), *rest = options
         used = gcd(p+1,den)
         next_available = tuple(t for t in available if (p+1)%t)+(p,)
-        remaining = tuple((t,c) for t,c in rest if gcd(t+1,used)==1 and not (paid and c and slots==1))
+        after = list(budget)
+        if paid:
+            after.remove(None if None in after else paid)
+        remaining = tuple((t,c) for t,c in rest if gcd(t+1,used)==1 and
+                          (not c or None in after or c in after))
         next_seen = seed_seen or (p%3==2 and p%seed_modulus==1)
-        visit(start,next_available,num*(p+1),den*p,remaining,slots-int(bool(paid)),next_seen)
-        visit(start,available,num,den,tuple(rest),slots,seed_seen)
+        visit(start,next_available,num*(p+1),den*p,remaining,tuple(after),next_seen)
+        visit(start,available,num,den,tuple(rest),budget,seed_seen)
 
-    visit(3,start_available,numerator,denominator,candidates(3,start_available,charge,floor_bad,fixed),slots,seed_modulus is None)
+    visit(3,start_available,numerator,denominator,candidates(3,start_available,budget,floor_bad,fixed),budget,seed_modulus is None)
     return nodes
 
 
