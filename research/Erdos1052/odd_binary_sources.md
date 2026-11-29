@@ -4,7 +4,7 @@ Write $a=v_2(n)$ and let $R$ consist of the odd primes $q$ for which $q^2\mid n$
 
 * For odd $a\ge7$, $H>1/16$. For odd $a\ge9$, $H>1/15$, and for odd $a\ge11$, $H>2/29$. If there is just one repeated odd prime and $a$ is odd, that prime is 3 or 5.
 * If $a$ is odd and neither 3 nor 5 is repeated, at least three other odd primes are repeated.
-* If $3\nmid n$, then $H>5/27$ and at least twelve distinct odd primes are repeated. The count below can be replayed without any assumption on the sizes of these primes.
+* If $3\nmid n$, then $H>5/27$ and at least twelve distinct odd primes are repeated. Even after deleting any eleven repeated odd primes, the sum of the reciprocals of the remaining repeated bases exceeds $1/1024$.
 * If 5 is the only repeated odd prime and $a$ is odd, its exponent is divisible by four and exceeds 283. Individual exclusions and the small-exponent sieve have earlier upstream proofs cited below.
 
 These conditions leave the finiteness of the full set open.
@@ -51,6 +51,18 @@ $$
 This follows by summing the permissible parity of $k$ for every new odd part. Along with $\prod_i(1+1/v_i^2)$ it bounds every continuation, even one with fewer than $j$ primes. Once the resulting upper product is below the required abundance, every larger choice of the next prime is covered. Otherwise visit the branch that adds $v_1$ and then advance the cutoff. The routine fails if the finite prime table runs out before the infinite tail is certified.
 
 With 3 absent, $M=2^{18}$ and at most eleven repeated bases, all 23,144 visited sets close below $512/257$. For odd $a\ge7$ with neither 3 nor 5 repeated, include the singleton $4/3$, start at 7, and use $M=2^{16}$. All twelve visited sets with at most two repeated bases close below $256/129$. The dyadic arithmetic rounds every product bound upwards and every subtracted tail term downwards. [Reproducible checker](repeated_support_count.py)
+
+### Removing any eleven repeated bases
+
+Let $B$ be any subset of at most eleven repeated bases and $D=R\setminus B$. The preceding certificate bounds the product from the repeated bases in $B$ and the paths whose source odd part is supported on $B$ by $512/257$. This still holds in the presence of $D$, since the path estimates use only the prime and mod-3 conditions on their later vertices.
+
+If $H_D=\sum_{q\in D}1/q\le\delta=1/1024$, the remaining source labels have $\sum 2/y\le (4/3)Z_B\delta/(1-\delta)$, and the other repeated powers contribute at most $1/(1-\delta^2)$. Bound $Z_B$ by $Z_*$, its value for the first eleven primes starting at 5. Then
+
+$$
+\frac{512/257}{(1-\delta^2)(1-(4/3)Z_*\delta/(1-\delta))}<\frac{2}{1+2^{-11}}.
+$$
+
+This contradicts the known lower bound $a\ge125$. In particular, if $h$ denotes the total number of repeated odd prime bases, their twelfth smallest is strictly less than $1024(h-11)$. For each fixed $h$, only finitely many choices for the first twelve repeated bases survive. Finiteness with all twelve fixed remains open.
 
 ## The sole repeated base 5
 

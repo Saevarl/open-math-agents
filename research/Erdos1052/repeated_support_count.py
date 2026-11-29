@@ -85,7 +85,18 @@ def check(h, cutoff, smallest=5, singleton_three=False):
     return visited
 
 
+def check_residual():
+    # Costs of sources involving at least one of the as-yet unselected bases.
+    first = PRIMES[bisect_left(PRIMES,5):][:11]
+    max_z = prod(F(q,q-1) for q in first)
+    delta = F(1,1024)
+    extra = F(4,3)*max_z*delta/(1-delta)
+    assert extra < 1
+    assert F(512,257) / ((1-extra)*(1-delta**2)) < 2/(1+F(1,2**11))
+
+
 if __name__ == "__main__":
     print("3 absent, at most eleven repeated bases",check(11,262144))
     print("odd binary exponent, both 3 and 5 unrepeated, at most two repeated bases",
           check(2,65536,smallest=7,singleton_three=True))
+    check_residual()
