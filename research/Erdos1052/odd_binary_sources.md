@@ -5,7 +5,7 @@ Write $a=v_2(n)$ and let $R$ consist of the odd primes $q$ for which $q^2\mid n$
 * For odd $a\ge7$, $H>1/16$. For odd $a\ge9$, $H>1/15$, and for odd $a\ge11$, $H>2/29$. If there is just one repeated odd prime and $a$ is odd, that prime is 3 or 5.
 * For odd $a\ge7$, deleting any repeated prime at least 7 leaves reciprocal mass greater than $1/64$. Deleting any two such primes leaves mass greater than $1/256$. After any three such deletions it exceeds $1/4096$. In particular, if neither 3 nor 5 is repeated, the three least repeated primes satisfy $p<16k$, $q<64(k-1)$ and $r<256(k-2)$, where $k=|R|$.
 * If $3\nmid n$, then $H>5/27$ and at least twelve distinct odd primes are repeated. Even after deleting any eleven repeated odd primes, the sum of the reciprocals of the remaining repeated bases exceeds $1/1024$.
-* If 5 is the only repeated odd prime and $a$ is odd, its exponent is divisible by four and exceeds 283. Individual exclusions and the small-exponent sieve have earlier upstream proofs cited below.
+* If 5 is the only repeated odd prime and $a$ is odd, its exponent is divisible by four and exceeds 283. More generally, for any number of repeated bases and odd $a$, if $e=v_5(n)$ is twice an odd integer, the repeated bases other than 5 have reciprocal sum greater than $2^{-38}$ for $e=2$ and greater than $1/512$ for $e\ge6$. [Proof and certificate](five_residual.md)
 
 These conditions leave the finiteness of the full set open.
 
@@ -100,7 +100,7 @@ If $r\ge274$, the two-deletion theorem gives $1/256-1/274>1/4096$. For smaller $
 
 The closest triple is $11,17,19$. The exponents of 11 and 17 are even, since 3 already divides the binary seed. An exponent at 17 congruent to 2 modulo 4 would force $5\mid17^2+1\mid17^{e_{17}}+1$. An odd exponent at 19 also forces 5. If $e_{19}=2\bmod4$, then $181\mid19^{e_{19}}+1$. The simple component at 181 forces both 7 and 13 through $182=2\cdot7\cdot13$. The components at 13 and 181 would both use 7, contradicting its simplicity. Thus $e_{17}$ and $e_{19}$ are multiples of four. If $e_{11}=2\bmod4$, then $61\mid11^{e_{11}}+1$. The simple prime 61 cannot supply another odd component, since its only occurrence is used there. Its sole odd parent is 31; their complete path contributes exactly $64/61$. In the other case $e_{11}\ge4$.
 
-The cutoff 1024 covers 26,234 of the 26,235 triples. The cutoff 524,288 covers the remaining triple. The largest upper bound including all factors is below $1.9999$. The triple argument uses the proved two-deletion Lean theorem, the valuation reasoning above and a separate outward-rounded rational computation. [Reproducible triple certificate](odd_triple_residual.py)
+The cutoff 1024 covers 26,234 of the 26,235 triples. The cutoff 524,288 covers the remaining triple. The largest upper bound including all factors is below $1.9999$. The triple argument uses the proved two-deletion Lean theorem, the valuation reasoning above and a separate outward-rounded rational computation. The restrictions at 17 and 19 now have a Lean proof. [Formal exponent restrictions](forced_components.lean) [Reproducible triple certificate](odd_triple_residual.py)
 
 ## The sole repeated base 5
 
