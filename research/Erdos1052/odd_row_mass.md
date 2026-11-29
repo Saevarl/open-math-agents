@@ -62,3 +62,5 @@ Choose a minimal vanishing subcollection containing $X^N$. It has no vanishing n
 Evertse's integer corollary gives only finitely many primitive nondegenerate zero sums with that inequality in each fixed dimension. There are only finitely many dimensions here. This contradicts $H\to\infty$ and proves the theorem. The source of the finiteness step is Evertse's Corollary 1, applied with $c=1,d=1/2$. [Evertse, *On sums of S-units and linear recurrences*, p. 227](https://www.numdam.org/item/CM_1984__53_2_225_0.pdf)
 
 The determinant argument extends the earlier cancellation argument for simple primes to cycles and repeated primes. It needs the number of deleted occurrences $k$ fixed. A uniform contradiction when this number and the remaining product can both grow would be needed to deduce finiteness of all unitary perfect numbers from this approach. [Earlier simple-prime argument](nonseed_forests.md)
+
+The case in which $m/B$ has at most two distinct prime divisors admits the exact classification $6,60,90,87360$. [Two-base classification and reciprocal estimate](two_residual_bases.md)
