@@ -43,4 +43,4 @@ Hence $a\le139$. The smaller exponents $a<13$ are included in this range.
 
 The checker verifies the factorization of each $B$ for $1\le a\le139$. It chooses at most four seed exponents to raise and fills at most four missing odd components in increasing order. At each step, if the remaining abundancy is $U/V>1$ with $j$ components left, the least component is at most $(2^j-1)V/(U-V)$. The last component follows by exact division. From 157 integer completions, testing distinct prime-power bases, the chosen seed exponents, and the original identity leaves exactly the four numbers stated above. [Enumeration](three_residual_bases.py) [Lean binomial bound](residual_completion.lean)
 
-This classifies the four-base case. A fifth residual prime is permitted in the full Erdős problem, as are unbounded support sizes.
+The same list now holds with five distinct residual bases. [Five-base classification](five_residual_bases.md)
