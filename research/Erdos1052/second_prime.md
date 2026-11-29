@@ -145,3 +145,9 @@ python3 research/Erdos1052/second_prime.py 672 1048576
 The asymptotic argument and the finite second-prime search are written
 mathematics with executable certificates for the finite arithmetic. The
 residue and valuation lemma above has a Lean kernel proof.
+
+The complete run at $P=1000$ and $K=1048576$ also closes. The binary-source case tested 26 candidates at exponents through 331. The regular-row search visited 1,063,291,383 nodes and left 187,241 cores for the exterior-prime intersection check. All intersections exclude the exterior prime. Combined with the independently verified largest-prime bound, **the second-largest prime factor of any sixth unitary perfect number must exceed 1000**. A separate computation proves that at least one prime above 1000 is outside the binary successor. [Second-prime checker](second_prime.py) [Outside-seed classification](outside_seed.md)
+
+```sh
+python3 research/Erdos1052/second_prime.py 1000 1048576
+```
