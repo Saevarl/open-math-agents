@@ -1,0 +1,53 @@
+import Mathlib
+
+namespace OMA.ResidualExponentFactors
+
+/-- Multiplying each reciprocal in a tail by the square root of its cutoff
+is dominated termwise by the reciprocal square roots. -/
+theorem tail_estimate (S : Finset ℕ) (T : ℕ) (hT : 0 < T)
+    (hl : ∀ d ∈ S, T ≤ d) :
+    Real.sqrt T * (∑ d ∈ S, (1:ℝ)/d) ≤ ∑ d ∈ S, (1:ℝ)/Real.sqrt d := by
+  rw [Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro d hd
+  have h : 0 < (d : ℝ) := by exact_mod_cast lt_of_lt_of_le hT (hl d hd)
+  have hs := Real.sqrt_pos.2 h
+  have hm : Real.sqrt (T:ℝ) ≤ Real.sqrt d := Real.sqrt_le_sqrt (by exact_mod_cast hl d hd)
+  calc
+    _ ≤ Real.sqrt d * (1/(d:ℝ)) := mul_le_mul_of_nonneg_right hm (by positivity)
+    _ = 1/Real.sqrt d := by
+      field_simp
+      nlinarith [Real.sq_sqrt h.le]
+
+/-- A forced order that does not already divide c contributes a prime to b. -/
+theorem new_exponent_prime (order c b : ℕ) (h : order ∣ c*b) (hmiss : ¬order ∣ c) :
+    ∃ p, Nat.Prime p ∧ p ∣ order ∧ p ∣ b := by
+  apply Nat.Prime.not_coprime_iff_dvd.mp
+  intro hcop
+  exact hmiss (hcop.dvd_of_dvd_mul_left (mul_comm c b ▸ h))
+
+theorem denominator_step (K j : ℕ) :
+    16*(4^(K+1))^2*(2^((2*K+4)*(3^j-1)))^3 =
+      (2:ℕ)^((2*K+4)*(3^(j+1)-1)) := by
+  have hthree : 1 ≤ 3^j := Nat.one_le_pow _ _ (by decide)
+  have h4 : (4:ℕ) = 2^2 := by decide
+  change 2^4*(4^(K+1))^2*(2^((2*K+4)*(3^j-1)))^3 = _
+  rw [h4]
+  simp only [← pow_mul, ← pow_add]
+  congr 1
+  rw [pow_succ 3 j]
+  have hr : 3^j*3-1 = (3^j-1)*3+2 := by omega
+  rw [hr]
+  ring
+
+/-- The alternating cyclotomic sum gives the layer without division, including
+after reduction modulo a prime dividing the denominator. -/
+theorem odd_layer {R : Type*} [CommRing R] (x : R) {l : ℕ} (hl : Odd l) :
+    (∑ i ∈ Finset.range l, (-x)^i) * (x+1) = x^l+1 := by
+  simpa [hl.neg_pow, add_comm] using geom_sum_mul_neg (-x) l
+
+theorem layer_at_minus_one {R : Type*} [CommRing R] {x : R} (hx : x = -1) (l : ℕ) :
+    (∑ i ∈ Finset.range l, (-x)^i) = (l : R) := by
+  simp [hx]
+
+end OMA.ResidualExponentFactors
