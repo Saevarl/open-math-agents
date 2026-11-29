@@ -83,6 +83,20 @@ private theorem seed_le {n p : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
   rw [Nat.factorization_mul (by decide) hn0,Finsupp.add_apply,Nat.factorization_eq_zero_of_not_dvd no,zero_add] at le
   exact max_le (hp.factorization_pos_of_dvd hn0 hd) le
 
+/-- The exponent of each odd prime in the excess product. -/
+theorem excess_valuation (n p : ℕ) (odd : p ≠ 2) :
+    (excessProduct n).factorization p =
+      n.factorization p - max 1 ((2^n.factorization 2+1).factorization p) := by
+  simp [recover_excess, excess, odd, Finsupp.zipWith_apply, seed]
+
+/-- Recover the full exponent of a present odd prime. -/
+theorem component_valuation {n p : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (pm : p ∈ n.primeFactors) (odd : p ≠ 2) :
+    n.factorization p = max 1 ((2^n.factorization 2+1).factorization p) +
+      (excessProduct n).factorization p := by
+  rw [excess_valuation _ _ odd]
+  exact (Nat.add_sub_of_le (seed_le hn pm odd)).symm
+
 /-- The binary exponent and the integer product of excess powers determine
 a unitary perfect number. The simple primes outside the seed need no encoding. -/
 theorem eq_of_excessProduct {n m : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
