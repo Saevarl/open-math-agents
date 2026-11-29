@@ -3,7 +3,7 @@
 Write $a=v_2(n)$ and let $R$ consist of the odd primes $q$ for which $q^2\mid n$. Put $H=\sum_{q\in R}1/q$. The unitary perfect balance is $(1+2^{-a})\prod_{p^e\parallel n,\ p\text{ odd}}(1+p^{-e})=2$.
 
 * For odd $a\ge7$, $H>1/16$. For odd $a\ge9$, $H>1/15$, and for odd $a\ge11$, $H>2/29$. If there is just one repeated odd prime and $a$ is odd, that prime is 3 or 5.
-* If $a$ is odd and neither 3 nor 5 is repeated, at least three other odd primes are repeated.
+* For odd $a\ge7$, deleting any repeated prime at least 7 leaves reciprocal mass greater than $1/64$. Deleting any two such primes leaves mass greater than $1/256$. In particular, if neither 3 nor 5 is repeated, the three least repeated primes satisfy $p<16k$, $q<64(k-1)$ and $r<256(k-2)$, where $k=|R|$.
 * If $3\nmid n$, then $H>5/27$ and at least twelve distinct odd primes are repeated. Even after deleting any eleven repeated odd primes, the sum of the reciprocals of the remaining repeated bases exceeds $1/1024$.
 * If 5 is the only repeated odd prime and $a$ is odd, its exponent is divisible by four and exceeds 283. Individual exclusions and the small-exponent sieve have earlier upstream proofs cited below.
 
@@ -82,6 +82,14 @@ $$
 
 This contradicts the known lower bound $a\ge125$. In particular, if $h$ denotes the total number of repeated odd prime bases, their twelfth smallest is strictly less than $1024(h-11)$. For each fixed $h$, only finitely many choices for the first twelve repeated bases survive. Finiteness with all twelve fixed remains open.
 
+## Two deletions at odd binary exponent
+
+Assume $a\ge7$ is odd and remove one repeated prime $q\ge7$. If 3 is repeated, its contribution alone is $1/3$. If $q\ge22$, the bound follows from $H>1/16$ and $1/16-1/22>1/64$. For $q=7,11,13,17,19$ use the signed Euler bound at $T=1/64$. Omit the Mersenne root 7 when $q=7$. For $q=11,13,19$, subtract respectively the impossible source labels $175,25,721$ from the Euler mass. Their successors are $16\cdot11$, $2\cdot13$, and $2\cdot19^2$. These steps give a Lean proof from the unitary perfect balance. [One-deletion theorem](odd_harmonic.lean), [composite-label lemma](source_mass.lean)
+
+Now remove two repeated primes $7\le p<q$. If $q\ge86$, the remaining mass exceeds $1/64-1/86>1/256$. For the 190 smaller pairs let $C=\{p,q\}$ and suppose the remaining mass is at most $d=1/256$. Enumerate the numbers $y=2^ip^jq^k\le65536$ with $i\ge1$, $j+k>0$, and $y\equiv2\pmod 3$. Subtract every $2/y$ from $(Z_C+D_C/3)/(1-d)-4/3$ to obtain an upper bound $W$ on the weight of unenumerated sources. For each enumerated label with $y-1$ prime and outside $C$, include the three-level path bound at $y-1$. Use $(1-W)^{-1}$ for everything unenumerated. Including the binary, repeated and Mersenne factors gives an upper bound below $1999/1000$ for every pair, contradicting abundance two. The closest pair is $11,19$. [Exact rational enumeration](odd_pair_residual.py)
+
+Lean checks the general cutoff theorem used here, including the removal of enumerated labels, the finite-depth successor bounds, and their application to the unitary perfect balance. The 190 numerical instantiations are checked in Python. [Cutoff theorem](odd_harmonic.lean), [successor weights](odd_path_weights.lean), [Euler mass outside a finite set](source_mass.lean)
+
 ## The sole repeated base 5
 
 Let $5^e\parallel n$ with $a$ odd. Then $e$ is even since 3 is simple. If $e\equiv2\pmod4$, the prime 13 divides $5^e+1$, so 13 is simple and has no simple successor. Its only simple parent is 7, giving the complete path $7,13$ with product $16/13$.
@@ -90,4 +98,4 @@ Run the path bound on $r=2^k5^j-1$ for $1\le k\le36$ and $0\le j\le16$, using $1
 
 The reciprocal-mass theorems for odd $a$ and for $3\nmid n$ have complete Lean proofs starting from `Erdos1052.IsUnitaryPerfect`. They use @adammcarter’s checked balance, path decomposition, Mersenne bound and lower bound for the binary exponent without 3. The Euler product handles arbitrary finite sets of repeated bases. The signed character modulo 3 gives the exact infinite dyadic mass, including the tail used by the support count. [Formal harmonic bounds](odd_harmonic.lean), [formal Euler product and source bounds](source_mass.lean)
 
-To replay in the pinned formal-conjectures environment, compile `source_mass.lean` with module name `OMASourceMass`, then compile `odd_harmonic.lean` with the existing OMA reduction imported on its second line. The harmonic and least-prime theorems use only `propext`, `Classical.choice` and `Quot.sound`. The twelve-repeated-prime count uses the finite Python enumeration. An independent replay with unreduced-range branching and exact fractions closed 37,143 sets.
+To replay in the pinned formal-conjectures environment, compile `source_mass.lean` as `OMASourceMass` and `odd_path_weights.lean` as `OMAOddPathWeights`. Then compile `odd_harmonic.lean` with its imported OMA reductions available. The harmonic and least-prime theorems use only `propext`, `Classical.choice` and `Quot.sound`. The twelve-repeated-prime count uses the finite Python enumeration. An independent replay with unreduced-range branching and exact fractions closed 37,143 sets.

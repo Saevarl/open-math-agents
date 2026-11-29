@@ -1,3 +1,4 @@
+import OMAOddPathWeights
 import OMASourceMass
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1_H4_R1
 
@@ -64,25 +65,45 @@ private noncomputable def pureBound (three : Bool) : ℝ := if three then 224/12
 
 private noncomputable def cutSeven (s : Bool) : ℝ := if s then 51/64 else 1
 
-private def SourceBudget (B : Finset ℕ) (D : ℝ) : Prop :=
-  ∀ T : Finset ℕ, (∀ p ∈ T, p.Prime) →
+private def WeightedBudget (B : Finset ℕ) (w : ℕ → ℝ) (D : ℝ) : Prop :=
+  ∀ T : Finset ℕ, (∀ p ∈ T, p.Prime) → (∀ p ∈ T, p ∉ B) →
     (∀ p ∈ T, 2 ∣ p+1 ∧ p%3=1 ∧ ∀ q, q.Prime → q ≠ 2 → q ∣ p+1 → q ∈ B) →
-    (∀ p ∈ T, ∀ k : ℕ, p+1 ≠ 2^k) →
-    ∏ p ∈ T, (((p:ℝ)+1)/(p-1)) ≤ D
+    (∀ p ∈ T, ∀ k : ℕ, p+1 ≠ 2^k) → ∏ p ∈ T, w p ≤ D
+
+private def SourceBudget (B : Finset ℕ) (D : ℝ) : Prop :=
+  WeightedBudget B (fun p ↦ ((p:ℝ)+1)/(p-1)) D
 
 private theorem leaf_bound {P B : Finset ℕ} {m K K' : ℕ} {three : Bool}
     (pr : ∀ p ∈ P, p.Prime ∧ p ≠ 2) {s : Bool} (skip : s=true → 7 ∉ P)
     (mod3 : ∀ p ∈ P, p=3 ∨ p%3=1) (ok3 : 3 ∈ P → three=true)
     (factors : ∀ c : ℕ, c.Prime → c ∣ K → c ∈ B) (pos : 0 < K)
     (bal : (2^m+1)*K'*∏ p ∈ P, (p+1) = 2^(m+1)*K*∏ p ∈ P,p)
-    {D : ℝ} (budget : SourceBudget B D) :
+    (dis : ∀ p ∈ P, p ∉ B) {live : ℕ → Bool} (cover : ∀ p, p.Prime → live p = true) (d : ℕ)
+    {D : ℝ} (budget : WeightedBudget B (fun p ↦ (OMA.OddPathWeights.weight live d p : ℝ)) D) :
     (2:ℝ) ≤ (1+1/(2:ℝ)^m)*((K':ℝ)/K)*(pureBound three*cutSeven s*D) := by
   have hb {p : ℕ} (hp : p ∈ P) := bounds (b := three) (pr p hp).1.two_le
     (fun e ↦ ok3 (e ▸ hp))
-  obtain ⟨L,sub,source,upper⟩ := master_gen pr factors pos bal (cap three)
-    (fun _ hp ↦ hb hp) (fun p hp c _ hd _ hne ↦
-      weight_step (pr p hp).1 (Nat.odd_iff.mp ((pr p hp).1.odd_of_ne_two (pr p hp).2))
-        (mod3 p hp) (fun e ↦ ok3 (e ▸ hp)) hd hne)
+  let v := fun p ↦ min (cap three p) (OMA.OddPathWeights.weight live d p)
+  have vlo (p : ℕ) (hp : p ∈ P) : 1+1/(p:ℚ) ≤ v p := le_min (hb hp).1
+    (OMA.OddPathWeights.lower _ _ (pr p hp).1.two_le)
+  have vpos (p : ℕ) (hp : p ∈ P) : (0:ℝ) ≤ (v p : ℚ) := by
+    exact_mod_cast (le_trans (by positivity : (0:ℚ) ≤ 1+1/(p:ℚ)) (vlo p hp))
+  obtain ⟨L,sub,source,upper⟩ := master_gen pr factors pos bal v
+    (fun p hp ↦ ⟨vlo p hp,(min_le_left ..).trans (hb hp).2⟩) (by
+      intro p hp c hc hd _ _
+      apply le_min
+      · apply le_trans (mul_le_mul_of_nonneg_left (min_le_left ..) (by positivity))
+        by_cases eq : cap three c = ((c:ℚ)+1)/(c-1)
+        · rw [eq]
+          exact (mul_le_mul_of_nonneg_left (hb hp).2 (by positivity)).trans
+            (OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.B_step (pr c hc).1.two_le
+              (OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.two_mul_le
+                (pr c hc).1 (pr c hc).2 (pr p hp).1 (pr p hp).2 hd))
+        · exact weight_step (pr p hp).1 (Nat.odd_iff.mp ((pr p hp).1.odd_of_ne_two (pr p hp).2))
+            (mod3 p hp) (fun e ↦ ok3 (e ▸ hp)) hd eq
+      · exact (mul_le_mul_of_nonneg_left (min_le_right ..) (by positivity)).trans
+          (OMA.OddPathWeights.continuation_of_dvd cover d (pr c hc).1 (pr c hc).2
+            (pr p hp).1 (pr p hp).2 (mod3 c hc) (mod3 p hp) hd))
   classical
   let isM := fun p : ℕ ↦ ∃ k : ℕ, p+1=2^k
   let M := L.filter isM
@@ -104,7 +125,7 @@ private theorem leaf_bound {P B : Finset ℕ} {m K K' : ℕ} {three : Bool}
       (if three then 224/125 else 168/125)*(if s then 51/64 else 1) := by
     apply mp.trans
     cases three <;> cases s <;> norm_num [w,cap]
-  have tu := budget T (fun p hp ↦ (pr p (sub (ts hp))).1)
+  have tu := budget T (fun p hp ↦ (pr p (sub (ts hp))).1) (fun p hp ↦ dis p (sub (ts hp)))
     (fun p hp ↦ by
       have pm := pr p (sub (ts hp))
       have odd := Nat.odd_iff.mp (pm.1.odd_of_ne_two pm.2)
@@ -113,25 +134,20 @@ private theorem leaf_bound {P B : Finset ℕ} {m K K' : ℕ} {three : Bool}
         exact (Finset.mem_filter.mp hp).2 ⟨2,rfl⟩
       exact ⟨by omega,(mod3 p (sub (ts hp))).resolve_left diff,source p (ts hp)⟩)
     (fun _ hp k he ↦ (Finset.mem_filter.mp hp).2 ⟨k,he⟩)
-  have tup : ∏ p ∈ T, ((cap three p:ℚ):ℝ) ≤ D := by
+  have tup : ∏ p ∈ T, ((v p:ℚ):ℝ) ≤ D := by
     apply le_trans _ tu
-    apply Finset.prod_le_prod
-    · intro p hp
-      exact_mod_cast (le_trans (by positivity : (0:ℚ) ≤ 1+1/(p:ℚ)) (hb (sub (ts hp))).1)
-    · intro p hp
-      exact_mod_cast (hb (sub (ts hp))).2
-  have mreal : ∏ p ∈ M, ((cap three p:ℚ):ℝ) ≤ pureBound three*cutSeven s := by
+    exact Finset.prod_le_prod (fun p hp ↦ vpos p (sub (ts hp))) (fun p hp ↦ by exact_mod_cast min_le_right _ _)
+  have mreal : ∏ p ∈ M, ((v p:ℚ):ℝ) ≤ pureBound three*cutSeven s := by
+    apply le_trans (Finset.prod_le_prod (g := fun p ↦ ((cap three p:ℚ):ℝ))
+      (fun p hp ↦ vpos p (sub (ms hp))) (fun _ _ ↦ by exact_mod_cast min_le_left _ _))
     have mr := (Rat.cast_le (K := ℝ)).mpr mup
     cases three <;> cases s <;> norm_num [pureBound,cutSeven,Rat.cast_prod] at mr ⊢ <;> exact mr
-  have split := Finset.prod_filter_mul_prod_filter_not L isM (fun p ↦ ((cap three p:ℚ):ℝ))
-  have lp : ∏ p ∈ L, ((cap three p:ℚ):ℝ) ≤ pureBound three*cutSeven s*D := by
+  have split := Finset.prod_filter_mul_prod_filter_not L isM (fun p ↦ ((v p:ℚ):ℝ))
+  have lp : ∏ p ∈ L, ((v p:ℚ):ℝ) ≤ pureBound three*cutSeven s*D := by
     rw [←split]
-    apply mul_le_mul mreal tup
-    · apply Finset.prod_nonneg
-      intro p hp
-      exact_mod_cast (le_trans (by positivity : (0:ℚ) ≤ 1+1/(p:ℚ)) (hb (sub (ts hp))).1)
-    · cases three <;> cases s <;> norm_num [pureBound,cutSeven]
-  have u : (2:ℝ) ≤ (1+1/(2:ℝ)^m)*((K':ℝ)/K)*∏ p ∈ L, ((cap three p:ℚ):ℝ) := by
+    apply mul_le_mul mreal tup (Finset.prod_nonneg fun p hp ↦ vpos p (sub (ts hp)))
+    cases three <;> cases s <;> norm_num [pureBound,cutSeven]
+  have u : (2:ℝ) ≤ (1+1/(2:ℝ)^m)*((K':ℝ)/K)*∏ p ∈ L, ((v p:ℚ):ℝ) := by
     have ur := (Rat.cast_le (K := ℝ)).mpr upper
     push_cast at ur
     exact ur
@@ -159,9 +175,11 @@ private theorem simple_outside {n p : ℕ} (hn : n≠0) (hp : p ∈ n.primeFacto
   have h1 : ¬ 2 ≤ n.factorization p := fun he ↦ out (Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨h2,hp⟩,he⟩)
   omega
 
-private theorem unitary_estimate {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) {three s : Bool}
+private theorem unitary_weighted_estimate {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) {three s : Bool}
     (mode : (three = true ∧ padicValNat 2 n % 2 = 1) ∨ (three = false ∧ ¬3 ∣ n))
-    (b3 : 3 ∉ bases n) (skip : s=true → 7 ∈ bases n) {D : ℝ} (db : SourceBudget (bases n) D) :
+    (b3 : 3 ∉ bases n) (skip : s=true → 7 ∈ bases n) {live : ℕ → Bool}
+    (cover : ∀ p, p.Prime → live p = true) (d : ℕ) {D : ℝ}
+    (db : WeightedBudget (bases n) (fun p ↦ (OMA.OddPathWeights.weight live d p : ℝ)) D) :
     (2:ℝ) ≤ (1+1/(2:ℝ)^n.factorization 2)*
       (∏ p ∈ bases n, (1+((p:ℝ)^n.factorization p)⁻¹))*(pureBound three*cutSeven s*D) := by
   classical
@@ -208,7 +226,8 @@ private theorem unitary_estimate {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) {t
     rwa [(Nat.prime_dvd_prime_iff_eq hc (bp p hp)).mp (hc.dvd_of_dvd_pow hcp)]
   have pos : 0 < K := Finset.prod_pos (fun p hp ↦ pow_pos (bp p hp).pos _)
   have core := leaf_bound (P := P) (K' := K') pr
-    (fun hs hp ↦ (Finset.mem_filter.mp hp).2 (skip hs)) mod3 ok3 factors pos bal db
+    (fun hs hp ↦ (Finset.mem_filter.mp hp).2 (skip hs)) mod3 ok3 factors pos bal
+    (fun _ hp ↦ (Finset.mem_filter.mp hp).2) cover d db
   have ratio : (K':ℝ)/K = ∏ p ∈ B, (1+((p:ℝ)^n.factorization p)⁻¹) := by
     dsimp [K,K']
     push_cast
@@ -219,6 +238,15 @@ private theorem unitary_estimate {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) {t
     field_simp; ring
   rwa [ratio] at core
 
+private theorem unitary_estimate {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) {three s : Bool}
+    (mode : (three = true ∧ padicValNat 2 n % 2 = 1) ∨ (three = false ∧ ¬3 ∣ n))
+    (b3 : 3 ∉ bases n) (skip : s=true → 7 ∈ bases n) {D : ℝ} (db : SourceBudget (bases n) D) :
+    (2:ℝ) ≤ (1+1/(2:ℝ)^n.factorization 2)*
+      (∏ p ∈ bases n, (1+((p:ℝ)^n.factorization p)⁻¹))*(pureBound three*cutSeven s*D) := by
+  apply unitary_weighted_estimate (live := fun _ ↦ true) h mode b3 skip (by simp) 0
+  intro T pr dis src nm
+  simpa [OMA.OddPathWeights.weight,OMA.OddPathWeights.basic,Rat.cast_div] using db T pr dis src nm
+
 private theorem unitary_bound {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) {three : Bool}
     (mode : (three = true ∧ padicValNat 2 n % 2 = 1) ∨ (three = false ∧ ¬3 ∣ n))
     (b3 : 3 ∉ bases n) (small : harmonic n < 3/7) :
@@ -227,7 +255,7 @@ private theorem unitary_bound {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) {thre
   have bp (p : ℕ) (hp : p ∈ bases n) := ((bases_spec h.2.ne' p).mp hp).1
   have core := unitary_estimate (s := false) h mode b3 (by simp)
     (D := (1-harmonic n)/(1-7*harmonic n/3))
-    (fun T tp src nm ↦ OMA.SourceMass.nonMersenne_path_product b3 bp
+    (fun T tp _ src nm ↦ OMA.SourceMass.nonMersenne_path_product b3 bp
       (fun p hp ↦ (tp p hp).one_lt) src nm (H := harmonic n) rfl small)
   simp [cutSeven] at core
   have budget := OMA.SourceMass.repeated_power_product (B := bases n) (e := n.factorization)
@@ -300,15 +328,18 @@ private noncomputable def squareProduct (C : Finset ℕ) : ℝ :=
   ∏ p ∈ C, (1+((p:ℝ)^2)⁻¹)
 
 private noncomputable def allowance (C : Finset ℕ) (d : ℝ) : ℝ :=
-  coefficient C/(1-d) - 4/3 - (if 5 ∈ C then 1/25 else 0)
+  coefficient C/(1-d) - 4/3 - OMA.SourceMass.credit C
 
-/-- An explicit inequality involving only the selected repeated bases and d
-forces the reciprocal mass outside those bases to exceed d. -/
-private theorem residual_certificate {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
-    (absent : ¬3 ∣ n) {C : Finset ℕ} (sub : C ⊆ bases n) {d : ℝ}
-    (hd : d < 1) (coeff : 0 ≤ coefficient C) (gap : allowance C d < 1)
-    (cert : (1+1/(2:ℝ)^10)*(squareProduct C*(1-d^2)⁻¹)*
-      ((168/125)*cutSeven (decide (7 ∈ C))*(1-allowance C d)⁻¹) < 2) :
+private theorem budget_barrier {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    {three : Bool} {k : ℕ}
+    (mode : (three = true ∧ padicValNat 2 n % 2 = 1) ∨ (three = false ∧ ¬3 ∣ n))
+    (b3 : 3 ∉ bases n) (hk : k ≤ padicValNat 2 n) {C : Finset ℕ} (sub : C ⊆ bases n) {d : ℝ}
+    (hd : d < 1) {live : ℕ → Bool} (cover : ∀ p, p.Prime → live p = true)
+    (depth : ℕ) {D : ℝ} (pos : 0 ≤ D)
+    (weightBound : (∑ p ∈ bases n \ C, (p:ℝ)⁻¹) ≤ d →
+      WeightedBudget (bases n) (fun p ↦ (OMA.OddPathWeights.weight live depth p : ℝ)) D)
+    (cert : (1+1/(2:ℝ)^k)*(squareProduct C*(1-d^2)⁻¹)*
+      (pureBound three*cutSeven (decide (7 ∈ C))*D) < 2) :
     d < ∑ q ∈ bases n \ C, (q:ℝ)⁻¹ := by
   by_contra! le
   let T := ∑ q ∈ bases n \ C, (q:ℝ)⁻¹
@@ -316,43 +347,104 @@ private theorem residual_certificate {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n
   have tpos : 0 ≤ T := Finset.sum_nonneg (fun _ _ ↦ by positivity)
   have tsmall : T < 1 := le.trans_lt hd
   have bp (p : ℕ) (hp : p ∈ bases n) := ((bases_spec h.2.ne' p).mp hp).1
-  have b3 : 3 ∉ bases n := fun hp ↦ absent (Nat.dvd_of_mem_primeFactors
-    (Finset.mem_of_mem_erase (Finset.mem_filter.mp hp).1))
-  have db : SourceBudget (bases n) (1-allowance C d)⁻¹ := by
-    intro L pr src nm
-    apply OMA.SourceMass.path_cap_of_mass (fun p hp ↦ (pr p hp).one_lt) _ gap
-    have m := OMA.SourceMass.prime_source_mass b3 pr src nm
-    have bound := OMA.SourceMass.split_euler sub bp (T := T) rfl tsmall
-    change _ ≤ coefficient C / (1-T) at bound
-    have up := div_le_div_of_nonneg_left coeff (show 0 < 1-d by linarith)
-      (show 1-d ≤ 1-T by linarith)
-    have cut : (if 5 ∈ C then (1/25:ℝ) else 0) ≤ (if 5 ∈ bases n then 1/25 else 0) := by
-      by_cases h5 : 5 ∈ C
-      · simp [h5,sub h5]
-      · simp [h5]; split <;> norm_num
-    unfold allowance
-    linarith
-  have core := unitary_estimate (three := false) (s := decide (7 ∈ C)) h (Or.inr ⟨rfl,absent⟩)
-    b3 (fun hs ↦ sub (of_decide_eq_true hs)) db
+  have core := unitary_weighted_estimate (s := decide (7 ∈ C)) h mode
+    b3 (fun hs ↦ sub (of_decide_eq_true hs)) cover depth (weightBound le)
   have bnd := OMA.SourceMass.split_repeated_product sub (e := n.factorization) bp
     (fun _ hp ↦ (Finset.mem_filter.mp hp).2) (T := T) rfl tsmall
   have posD : 0 < 1-d^2 := by nlinarith [mul_pos (show 0 < 1-d by linarith) (show 0 < 1+d by linarith)]
   have sq : T^2 ≤ d^2 := pow_le_pow_left₀ tpos le 2
   have major : ∏ q ∈ bases n, (1+((q:ℝ)^n.factorization q)⁻¹) ≤ squareProduct C*(1-d^2)⁻¹ :=
     bnd.trans (mul_le_mul_of_nonneg_left (inv_anti₀ posD (by linarith)) (by positivity))
-  have ha := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1_H4_R1.lower_bound
-    h (bases_spec h.2.ne') absent
-  rw [←Nat.factorization_def n Nat.prime_two] at ha
-  have pa := one_div_le_one_div_of_le (by positivity : (0:ℝ)<2^10)
-    (pow_le_pow_right₀ (by norm_num : (1:ℝ) ≤ 2) (show 10 ≤ n.factorization 2 by omega))
-  have pu : 0 ≤ (168/125:ℝ)*cutSeven (decide (7 ∈ C))*(1-allowance C d)⁻¹ := by
-    unfold cutSeven
-    split <;> apply mul_nonneg (by norm_num) (inv_nonneg.mpr (by linarith))
-  change 2 ≤ _ * _ * ((168/125)*cutSeven (decide (7 ∈ C))*(1-allowance C d)⁻¹) at core
+  rw [←Nat.factorization_def n Nat.prime_two] at hk
+  have pa := one_div_le_one_div_of_le (by positivity : (0:ℝ)<2^k)
+    (pow_le_pow_right₀ (by norm_num : (1:ℝ) ≤ 2) hk)
+  have pu : 0 ≤ pureBound three*cutSeven (decide (7 ∈ C))*D := by
+    apply mul_nonneg _ pos
+    cases three <;> unfold cutSeven <;> split <;> norm_num [pureBound]
+  change 2 ≤ _ * _ * (pureBound three*cutSeven (decide (7 ∈ C))*D) at core
   have total := core.trans (mul_le_mul_of_nonneg_right
     (mul_le_mul (add_le_add_right pa 1) major (by positivity) (by positivity)) pu)
   exact (not_lt_of_ge total) cert
 
+
+/-- An explicit inequality involving only the selected repeated bases and d
+forces the reciprocal mass outside those bases to exceed d. -/
+private theorem mode_certificate {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    {three : Bool} {k : ℕ}
+    (mode : (three = true ∧ padicValNat 2 n % 2 = 1) ∨ (three = false ∧ ¬3 ∣ n))
+    (b3 : 3 ∉ bases n) (hk : k ≤ padicValNat 2 n) {C : Finset ℕ} (sub : C ⊆ bases n) {d : ℝ}
+    (hd : d < 1) (coeff : 0 ≤ coefficient C) (gap : allowance C d < 1)
+    (cert : (1+1/(2:ℝ)^k)*(squareProduct C*(1-d^2)⁻¹)*
+      (pureBound three*cutSeven (decide (7 ∈ C))*(1-allowance C d)⁻¹) < 2) :
+    d < ∑ q ∈ bases n \ C, (q:ℝ)⁻¹ := by
+  apply budget_barrier h mode b3 hk sub hd (live := fun _ ↦ true) (by simp) 0
+    (inv_nonneg.mpr (by linarith)) _ cert
+  intro le L pr dis src nm
+  let T := ∑ q ∈ bases n \ C, (q:ℝ)⁻¹
+  have tsmall : T < 1 := le.trans_lt hd
+  have bp (p : ℕ) (hp : p ∈ bases n) := ((bases_spec h.2.ne' p).mp hp).1
+  simp only [OMA.OddPathWeights.weight,OMA.OddPathWeights.basic,Rat.cast_div,Rat.cast_add,
+    Rat.cast_sub,Rat.cast_one,Rat.cast_natCast]
+  apply OMA.SourceMass.path_cap_of_mass (fun p hp ↦ (pr p hp).one_lt) _ gap
+  have m := OMA.SourceMass.credited_source_mass b3 sub pr src nm
+  have bound := OMA.SourceMass.split_euler sub bp (T := T) rfl tsmall
+  change _ ≤ coefficient C / (1-T) at bound
+  have up := div_le_div_of_nonneg_left coeff (show 0 < 1-d by linarith)
+      (show 1-d ≤ 1-T by linarith)
+  unfold allowance
+  linarith
+
+private theorem residual_certificate {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (absent : ¬3 ∣ n) {C : Finset ℕ} (sub : C ⊆ bases n) {d : ℝ}
+    (hd : d < 1) (coeff : 0 ≤ coefficient C) (gap : allowance C d < 1)
+    (cert : (1+1/(2:ℝ)^10)*(squareProduct C*(1-d^2)⁻¹)*
+      ((168/125)*cutSeven (decide (7 ∈ C))*(1-allowance C d)⁻¹) < 2) :
+    d < ∑ q ∈ bases n \ C, (q:ℝ)⁻¹ := by
+  have b3 : 3 ∉ bases n := fun hp ↦ absent (Nat.dvd_of_mem_primeFactors
+    (Finset.mem_of_mem_erase (Finset.mem_filter.mp hp).1))
+  have ha := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1_H4_R1.lower_bound
+    h (bases_spec h.2.ne') absent
+  exact mode_certificate (three := false) (k := 10) h (Or.inr ⟨rfl,absent⟩)
+    b3 (by omega) sub hd coeff gap cert
+
+/-- A finite cutoff certificate for odd binary exponent. All displayed
+bounds involve only the selected bases and their enumerated source labels. -/
+theorem odd_cutoff_certificate {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (odd : padicValNat 2 n % 2 = 1) (ha : 7 ≤ padicValNat 2 n) (b3 : 3 ∉ bases n)
+    {C E : Finset ℕ} (sub : C ⊆ bases n) {d W : ℝ} (hd : d < 1)
+    {live : ℕ → Bool} (cover : ∀ p, p.Prime → live p=true) (depth : ℕ)
+    (src : ∀ r ∈ E, 2 ∣ r+1 ∧ r%3=1 ∧ ∀ q, q.Prime → q≠2 → q ∣ r+1 → q ∈ C)
+    (nonmer : ∀ r ∈ E, ∀ k : ℕ, r+1≠2^k)
+    (coeff : 0 ≤ coefficient C)
+    (budget : coefficient C/(1-d)-4/3-(∑ r ∈ E, (2:ℝ)/(r+1)) ≤ W) (gap : W < 1)
+    (cert : (1+1/(2:ℝ)^7)*(squareProduct C*(1-d^2)⁻¹)*
+      ((224/125)*cutSeven (decide (7 ∈ C))*
+        ((∏ r ∈ E.filter (fun r ↦ r.Prime ∧ r ∉ C), (OMA.OddPathWeights.weight live depth r : ℝ))*(1-W)⁻¹)) < 2) :
+    d < ∑ q ∈ bases n \ C, (q:ℝ)⁻¹ := by
+  have lower (r : ℕ) (hr : r.Prime) : (1:ℝ) ≤ (OMA.OddPathWeights.weight live depth r : ℝ) := by
+    have h := OMA.OddPathWeights.lower live depth hr.two_le
+    exact_mod_cast ((show (1:ℚ) ≤ 1+1/(r:ℚ) by linarith [show (0:ℚ) ≤ 1/(r:ℚ) by positivity]).trans h)
+  apply budget_barrier (three := true) h (Or.inl ⟨rfl,odd⟩) b3 ha sub hd cover depth
+    (mul_nonneg (Finset.prod_nonneg fun r hr ↦ (by norm_num : (0:ℝ)≤1).trans
+      (lower r (Finset.mem_filter.mp hr).2.1)) (inv_nonneg.mpr (by linarith))) _ cert
+  intro le L pr outside source nm
+  have bp (p : ℕ) (hp : p ∈ bases n) := ((bases_spec h.2.ne' p).mp hp).1
+  apply OMA.SourceMass.enumerated_path_bound b3 sub bp (E := E) (L := L) _ _
+    (fun r hr ↦ ⟨pr r hr,fun hc ↦ outside r hr (sub hc)⟩)
+    (fun r _ hr _ ↦ lower r hr)
+    (fun r hr ↦ (by norm_num : (0:ℝ)≤1).trans (lower r (pr r hr)))
+    (fun r hr ↦ by
+      have ub := (Rat.cast_le (K := ℝ)).mpr (OMA.OddPathWeights.upper_basic live depth (pr r hr).two_le)
+      simpa only [OMA.OddPathWeights.basic,Rat.cast_div,Rat.cast_add,Rat.cast_sub,Rat.cast_one,
+        Rat.cast_natCast] using ub)
+    rfl le hd coeff budget gap
+  · intro r hr
+    rcases Finset.mem_union.mp hr with hl | he
+    · exact source r hl
+    · obtain ⟨two,m,ss⟩ := src r he
+      exact ⟨two,m,fun q hq h2 hdq ↦ sub (ss q hq h2 hdq)⟩
+  · intro r hr
+    exact (Finset.mem_union.mp hr).elim (nm r) (nonmer r)
 
 private theorem small_base {n q : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (absent : ¬3 ∣ n)
     (mem : q ∈ bases n) (small : q < 24) : q=5 ∨ q=7 ∨ q=11 ∨ q=13 ∨ q=17 ∨ q=19 ∨ q=23 := by
@@ -374,7 +466,7 @@ theorem missing_three_erase_one {n q : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     rw [← Finset.sdiff_singleton_eq_erase]
     apply residual_certificate h absent sub (by norm_num)
     all_goals have cases : q=5 ∨ q=7 := by omega
-    all_goals rcases cases with rfl | rfl <;> norm_num [allowance, coefficient, squareProduct, cutSeven, euler, reciprocal, twisted, OMA.SourceMass.signThree, Finset.filter_insert, Finset.filter_singleton, Finset.prod_insert]
+    all_goals rcases cases with rfl | rfl <;> norm_num [OMA.SourceMass.credit, allowance, coefficient, squareProduct, cutSeven, euler, reciprocal, twisted, OMA.SourceMass.signThree, Finset.filter_insert, Finset.filter_singleton, Finset.prod_insert]
 
 set_option maxHeartbeats 2000000 in
 theorem missing_three_erase_two {n p q : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
@@ -391,7 +483,7 @@ theorem missing_three_erase_two {n p q : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     have cp := small_base h absent pm (by omega)
     have cq := small_base h absent qm (by omega)
     rcases cp with rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> rcases cq with rfl|rfl|rfl|rfl|rfl|rfl|rfl <;>
-      first | omega | (apply residual_certificate h absent sub (by norm_num) <;> norm_num [allowance, coefficient, squareProduct, cutSeven, euler, reciprocal, twisted, OMA.SourceMass.signThree, Finset.filter_insert, Finset.filter_singleton, Finset.prod_insert])
+      first | omega | (apply residual_certificate h absent sub (by norm_num) <;> norm_num [OMA.SourceMass.credit, allowance, coefficient, squareProduct, cutSeven, euler, reciprocal, twisted, OMA.SourceMass.signThree, Finset.filter_insert, Finset.filter_singleton, Finset.prod_insert])
 
 
 private theorem least_from_mass {S : Finset ℕ} {a b : ℕ} (ha : 0 < a) (hb : 0 < b)
@@ -441,6 +533,33 @@ theorem missing_three_first_three {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (
   rw [one_mul,ct] at rb
   exact ⟨p,pm,q,qo.2,r,ro.1,pq,qr,minp,minq,minr,pb,qb,rb⟩
 
+/-- With odd binary exponent at least seven, deleting any repeated prime
+at least seven still leaves positive reciprocal mass of other repeated primes. -/
+theorem odd_erase_one {n q : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (odd : padicValNat 2 n % 2 = 1) (ha : 7 ≤ padicValNat 2 n)
+    (mem : q ∈ bases n) (hq : 7 ≤ q) :
+    1/64 < ∑ r ∈ (bases n).erase q, (r:ℝ)⁻¹ := by
+  by_cases three : 3 ∈ bases n
+  · have m : 3 ∈ (bases n).erase q := Finset.mem_erase.mpr ⟨by omega,three⟩
+    have s := Finset.single_le_sum (f := fun r : ℕ ↦ (r:ℝ)⁻¹) (fun _ _ ↦ by positivity) m
+    norm_num at s
+    linarith
+  by_cases big : 22 ≤ q
+  · have ub : (q:ℝ)⁻¹ ≤ (22:ℝ)⁻¹ := inv_anti₀ (by norm_num) (by exact_mod_cast big)
+    have total := Finset.sum_erase_add (s := bases n) (fun r : ℕ ↦ (r:ℝ)⁻¹) mem
+    have old := odd_at_seven h odd ha
+    change 1/16 < ∑ r ∈ bases n, (r:ℝ)⁻¹ at old
+    linarith
+  have pr := ((bases_spec h.2.ne' q).mp mem).1
+  have cl : q=7 ∨ q=11 ∨ q=13 ∨ q=17 ∨ q=19 := by
+    interval_cases q <;> norm_num at *
+  have sub : ({q} : Finset ℕ) ⊆ bases n := Finset.singleton_subset_iff.mpr mem
+  rw [← Finset.sdiff_singleton_eq_erase]
+  apply mode_certificate (three := true) h (Or.inl ⟨rfl,odd⟩) three ha sub (by norm_num)
+  all_goals rcases cl with rfl|rfl|rfl|rfl|rfl <;>
+    norm_num [OMA.SourceMass.credit, allowance, coefficient, squareProduct, pureBound, cutSeven,
+      euler, reciprocal, twisted, OMA.SourceMass.signThree, Finset.filter_singleton]
+
 end OMA.OddHarmonic
 
 #print axioms OMA.OddHarmonic.odd_at_seven
@@ -452,3 +571,7 @@ end OMA.OddHarmonic
 #print axioms OMA.OddHarmonic.missing_three_erase_two
 
 #print axioms OMA.OddHarmonic.missing_three_first_three
+
+#print axioms OMA.OddHarmonic.odd_erase_one
+
+#print axioms OMA.OddHarmonic.odd_cutoff_certificate

@@ -248,8 +248,65 @@ theorem euler_budget {B : Finset ℕ} (primes : ∀ p ∈ B, p.Prime)
   have h : (1:ℝ) < p := by exact_mod_cast (primes p hp).one_lt
   exact ⟨by positivity,(inv_lt_one_of_one_lt₀ h).le⟩
 
-/-- A source with r = 49 would have odd part 25. When 5 is repeated,
-the exact Euler mass includes this label although it cannot be a prime. -/
+/-- Subtract a composite label whose odd part is a power of a repeated prime. -/
+theorem source_discount {B L : Finset ℕ} (h3 : 3 ∉ B)
+    (pr : ∀ p ∈ L, p.Prime)
+    (source : ∀ p ∈ L, 2 ∣ p+1 ∧ p%3 = 1 ∧
+      ∀ q, q.Prime → q ≠ 2 → q ∣ p+1 → q ∈ B)
+    (nmp : ∀ p ∈ L, ∀ k : ℕ, p+1 ≠ 2^k)
+    {r z i j : ℕ} (comp : ¬r.Prime) (two : 2 ∣ r+1) (mod3 : r%3=1)
+    (fac : r+1=2^i*z^j) (zprime : z.Prime) (odd : z≠2) (hd : z ∣ r+1) (mem : z ∈ B) :
+    ∑ p ∈ L, (2:ℝ)/(p+1) ≤ euler B reciprocal + (1/3:ℝ)*euler B twisted - 4/3 - 2/(r+1) := by
+  have out : r ∉ L := fun hr ↦ comp (pr _ hr)
+  have sc : ∀ p ∈ insert r L, 2 ∣ p+1 ∧ p%3=1 ∧
+      ∀ q, q.Prime → q ≠ 2 → q ∣ p+1 → q ∈ B := by
+    intro p hp
+    rcases Finset.mem_insert.mp hp with rfl | old
+    · refine ⟨two,mod3,?_⟩
+      intro q hq h2 hdq
+      rw [fac] at hdq
+      rcases hq.dvd_mul.mp hdq with h | h
+      · exact (h2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp (hq.dvd_of_dvd_pow h))).elim
+      · rwa [(Nat.prime_dvd_prime_iff_eq hq zprime).mp (hq.dvd_of_dvd_pow h)]
+    · exact source p old
+  have nm : ∀ p ∈ insert r L, ∀ k : ℕ, p+1 ≠ 2^k := by
+    intro p hp k
+    rcases Finset.mem_insert.mp hp with rfl | old
+    · intro eq
+      rw [eq] at hd
+      exact odd ((Nat.prime_dvd_prime_iff_eq zprime Nat.prime_two).mp (zprime.dvd_of_dvd_pow hd))
+    · exact nmp p old k
+  have bound := finite_nonMersenne_exact h3 sc nm
+  rw [Finset.sum_insert out] at bound
+  linarith
+
+noncomputable def credit (C : Finset ℕ) : ℝ :=
+  if 13 ∈ C then 1/13 else if 5 ∈ C then 1/25 else if 11 ∈ C then 1/88
+  else if 19 ∈ C then 1/361 else 0
+
+set_option maxRecDepth 8192 in
+theorem credited_source_mass {B C L : Finset ℕ} (h3 : 3 ∉ B) (sub : C ⊆ B)
+    (pr : ∀ p ∈ L, p.Prime)
+    (source : ∀ p ∈ L, 2 ∣ p+1 ∧ p%3 = 1 ∧
+      ∀ q, q.Prime → q ≠ 2 → q ∣ p+1 → q ∈ B)
+    (nmp : ∀ p ∈ L, ∀ k : ℕ, p+1 ≠ 2^k) :
+    ∑ p ∈ L, (2:ℝ)/(p+1) ≤ euler B reciprocal + (1/3:ℝ)*euler B twisted - 4/3 - credit C := by
+  unfold credit
+  split_ifs with h h h h
+  · convert source_discount h3 pr source nmp (r := 25) (i := 1) (j := 1)
+      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (sub h) using 1
+    norm_num
+  · convert source_discount h3 pr source nmp (r := 49) (i := 1) (j := 2)
+      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (sub h) using 1
+    norm_num
+  · convert source_discount h3 pr source nmp (r := 175) (i := 4) (j := 1)
+      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (sub h) using 1
+    norm_num
+  · convert source_discount h3 pr source nmp (r := 721) (i := 1) (j := 2)
+      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (sub h) using 1
+    norm_num
+  · simpa using finite_nonMersenne_exact h3 source nmp
+
 theorem prime_source_mass {B L : Finset ℕ} (h3 : 3 ∉ B)
     (pr : ∀ p ∈ L, p.Prime)
     (source : ∀ p ∈ L, 2 ∣ p+1 ∧ p%3 = 1 ∧
@@ -257,31 +314,11 @@ theorem prime_source_mass {B L : Finset ℕ} (h3 : 3 ∉ B)
     (nmp : ∀ p ∈ L, ∀ k : ℕ, p+1 ≠ 2^k) :
     ∑ p ∈ L, (2:ℝ)/(p+1) ≤ euler B reciprocal + (1/3:ℝ)*euler B twisted - 4/3 -
       (if 5 ∈ B then 1/25 else 0) := by
-  classical
   by_cases five : 5 ∈ B
-  · have no49 : 49 ∉ L := fun hl ↦ (by decide : ¬Nat.Prime 49) (pr 49 hl)
-    have sc : ∀ p ∈ insert 49 L, 2 ∣ p+1 ∧ p%3=1 ∧
-        ∀ q, q.Prime → q ≠ 2 → q ∣ p+1 → q ∈ B := by
-      intro p hp
-      rcases Finset.mem_insert.mp hp with rfl | old
-      · refine ⟨by decide,by decide,?_⟩
-        intro q hq h2 hd
-        have split := (hq.dvd_mul).mp (show q ∣ 2 * 5^2 from hd)
-        rcases split with t | t
-        · exact (h2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp t)).elim
-        · rwa [(Nat.prime_dvd_prime_iff_eq hq (by decide : Nat.Prime 5)).mp (hq.dvd_of_dvd_pow t)]
-      · exact source p old
-    have nm : ∀ p ∈ insert 49 L, ∀ k : ℕ, p+1 ≠ 2^k := by
-      intro p hp k
-      rcases Finset.mem_insert.mp hp with rfl | old
-      · intro eq
-        have hd : 5 ∣ (2:ℕ)^k := eq ▸ (by decide : 5 ∣ 49+1)
-        exact (by decide : ¬ (5 ∣ 2)) ((by decide : Nat.Prime 5).dvd_of_dvd_pow hd)
-      · exact nmp p old k
-    have bound := finite_nonMersenne_exact h3 sc nm
-    rw [Finset.sum_insert no49] at bound
-    norm_num [five] at bound ⊢
-    linarith
+  · have cut := source_discount h3 pr source nmp (r := 49) (z := 5) (i := 1) (j := 2)
+      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) five
+    norm_num [five] at cut ⊢
+    exact cut
   · simpa [five] using finite_nonMersenne_exact h3 source nmp
 
 theorem path_cap_of_mass {L : Finset ℕ} (large : ∀ r ∈ L, 1 < r) {W : ℝ}
@@ -402,6 +439,49 @@ theorem split_repeated_product {R C : Finset ℕ} (sub : C ⊆ R) {e : ℕ → �
   apply add_le_add_right
   exact inv_anti₀ (by positivity) (pow_le_pow_right₀ ht.le (rep q (sub hq)))
 
+/-- A finite selection of source labels may be evaluated separately. All
+their weights are subtracted from the Euler mass, including composites.
+Only prime labels outside the repeated bases contribute to the product. -/
+theorem enumerated_path_bound {B C E L : Finset ℕ} (h3 : 3 ∉ B) (sub : C ⊆ B)
+    (bp : ∀ q ∈ B, q.Prime)
+    (sc : ∀ r ∈ L ∪ E, 2 ∣ r+1 ∧ r%3=1 ∧ ∀ q, q.Prime → q≠2 → q ∣ r+1 → q ∈ B)
+    (nm : ∀ r ∈ L ∪ E, ∀ k : ℕ, r+1 ≠ 2^k)
+    (lp : ∀ r ∈ L, r.Prime ∧ r ∉ C) {w : ℕ → ℝ}
+    (one : ∀ r ∈ E, r.Prime → r ∉ C → 1 ≤ w r)
+    (wpos : ∀ r ∈ L, 0 ≤ w r)
+    (ub : ∀ r ∈ L, w r ≤ ((r:ℝ)+1)/(r-1))
+    {T d W : ℝ} (mass : ∑ q ∈ B \ C, (q:ℝ)⁻¹ = T) (le : T ≤ d) (hd : d < 1)
+    (coeff : 0 ≤ euler C reciprocal + (1/3:ℝ)*euler C twisted)
+    (budget : (euler C reciprocal + (1/3:ℝ)*euler C twisted)/(1-d) - 4/3 -
+        ∑ r ∈ E, (2:ℝ)/(r+1) ≤ W) (gap : W < 1) :
+    ∏ r ∈ L, w r ≤ (∏ r ∈ E.filter (fun r ↦ r.Prime ∧ r ∉ C), w r)*(1-W)⁻¹ := by
+  classical
+  let U := L.filter (fun r ↦ r ∉ E)
+  have lu : U ⊆ L := Finset.filter_subset _ _
+  have inc : U ∪ E ⊆ L ∪ E := Finset.union_subset_union_left lu
+  have dis : Disjoint U E := Finset.disjoint_left.mpr fun _ hu he ↦ (Finset.mem_filter.mp hu).2 he
+  have total := finite_nonMersenne_exact h3 (L := U ∪ E) (fun r hr ↦ sc r (inc hr))
+    (fun r hr ↦ nm r (inc hr))
+  rw [Finset.sum_union dis] at total
+  have split := split_euler sub bp mass (le.trans_lt hd)
+  have mono := div_le_div_of_nonneg_left coeff (show 0 < 1-d by linarith)
+    (show 1-d ≤ 1-T by linarith)
+  have mw : ∑ r ∈ U, (2:ℝ)/(r+1) ≤ W := by linarith
+  have big := path_cap_of_mass (L := U) (fun r hr ↦ (lp r (lu hr)).1.one_lt) mw gap
+  have hi : ∏ r ∈ U, w r ≤ (1-W)⁻¹ :=
+    (Finset.prod_le_prod (fun r hr ↦ wpos r (lu hr)) (fun r hr ↦ ub r (lu hr))).trans big
+  have incl : L.filter (fun r ↦ r ∈ E) ⊆ E.filter (fun r ↦ r.Prime ∧ r ∉ C) := by
+    intro r hr
+    obtain ⟨hl,he⟩ := Finset.mem_filter.mp hr
+    exact Finset.mem_filter.mpr ⟨he,lp r hl⟩
+  have low := Finset.prod_le_prod_of_subset_of_one_le (f := w) incl
+    (fun r hr ↦ wpos r (Finset.mem_filter.mp hr).1)
+    (fun r hr _ ↦ one r (Finset.mem_filter.mp hr).1 (Finset.mem_filter.mp hr).2.1 (Finset.mem_filter.mp hr).2.2)
+  rw [← Finset.prod_filter_mul_prod_filter_not L (fun r ↦ r ∈ E) w]
+  exact mul_le_mul low hi (Finset.prod_nonneg fun r hr ↦ wpos r (lu hr))
+    (Finset.prod_nonneg fun r hr ↦ (show (0:ℝ) ≤ 1 by norm_num).trans
+      (one r (Finset.mem_filter.mp hr).1 (Finset.mem_filter.mp hr).2.1 (Finset.mem_filter.mp hr).2.2))
+
 end OMA.SourceMass
 
 #print axioms OMA.SourceMass.dyadic_mass
@@ -414,6 +494,8 @@ end OMA.SourceMass
 
 #print axioms OMA.SourceMass.repeated_power_product
 
-#print axioms OMA.SourceMass.prime_source_mass
+#print axioms OMA.SourceMass.credited_source_mass
 #print axioms OMA.SourceMass.split_euler
 #print axioms OMA.SourceMass.split_repeated_product
+
+#print axioms OMA.SourceMass.enumerated_path_bound
