@@ -143,22 +143,22 @@ def completions(U, V, count, least):
             yield (x,)+rest
 
 
-def classify():
+def classify(max_exponent=87, max_bases=3):
     data = json.loads(Path(__file__).with_name('binary_seeds_195.json').read_text())
     check = prime_verifier(data['primes'])
     solutions = set()
     candidates = 0
-    for a in range(1,88):
+    for a in range(1,max_exponent+1):
         factors = Counter(data['seeds'][str(a)])
         for p in factors:
             check(p)
         powers = {p:p**e for p,e in factors.items()}
         assert prod(powers.values()) == 2**a+1
-        for size in range(min(3,len(powers))+1):
+        for size in range(min(max_bases,len(powers))+1):
             for raised in combinations(powers,size):
                 fixed = [2**a]+[x for p,x in powers.items() if p not in raised]
                 U, V = 2*prod(fixed), prod(x+1 for x in fixed)
-                for count in range(size,4):
+                for count in range(size,max_bases+1):
                     for extra in completions(U,V,count,3):
                         candidates += 1
                         bases = [prime_base(x,False) for x in extra]
