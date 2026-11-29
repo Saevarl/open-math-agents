@@ -57,3 +57,5 @@ $$
 [Montgomery's arithmetic large sieve, stated in Croot and Elsholtz, Theorem 1](https://ecroot.math.gatech.edu/gallagher.pdf)
 
 Choose $\log\log X=A/\rho+1$. Each of the $D$ sums in (4) is $O(1)$. The primes up to $X$, over all classes combined, have reciprocal sum at most $\log\log X+O(1)$. Beyond $X$ the deep-exponent class contributes at most $H_D$. Adding the bounds proves (2). For $D=1$ one has $\rho^{-1}=l_0-1$, giving (1).
+
+The [simultaneous approximation construction](local_approximation.md) tests the regime where all fixed prime valuations diverge and $H_1=0$. It gives deficient numbers passing every prescribed finite collection of local tests, with a single prime left in the reduced denominator of their normalized abundancy.
