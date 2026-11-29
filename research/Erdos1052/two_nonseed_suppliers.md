@@ -14,6 +14,8 @@ In a hypothetical sequence with $a\to\infty$, write $P,Q$ for the two exterior p
 
 Consequently the class is finite whenever $F\le6$ and there are at most two exterior primes. For $F\le3$ it is finite *without* a bound on the number of exterior primes beyond the one already implied by $F$. The results use the Subspace Theorem and are ineffective.
 
+A determinant argument gives a stronger finiteness conclusion for every fixed allowance $F$, with any number of exterior primes. It also bounds the product remaining after any fixed number of large prime factors have been removed. [General theorem](odd_row_mass.md)
+
 ## The two exterior prime powers
 
 Work along subsequences, fixing bounded integer exponents and finite choices of small primes whenever needed. All assertions of a positive lower bound on a logarithm divided by $a$ can be proved by excluding a subsequence on which that ratio tends to zero. The previous height and weight estimates give $\log n=O_{Y,F}(a)$, $w_P=(1-o(1))a$, $w_Q=o(a)$ and $\log Q\gg_{Y,F}a$, with $w_p=v_2(p^{v_p(n)}+1)$. Choose a small prime $r$ with maximal exponent $e$, so $e\gg a$. Write
