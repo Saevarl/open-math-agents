@@ -56,8 +56,77 @@ theorem eight_repeats_seven {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (hp : 3
   apply le_fact_of_sq h.2.ne' (by norm_num) (by decide)
   exact dvd_two_mul_of_src h q (by rw [one q (simple _ (by decide))]; decide)
 
+def badPrimes (n : ℕ) := n.primeFactors.filter fun p ↦ p ≠ 2 ∧ p%3=2
+
+theorem ternary_budget {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (hb : 2 ∈ n.primeFactors)
+    (simple : ∀ p ∈ n.primeFactors, p≠2 → p≠3 → n.factorization p=1) :
+    n.factorization 3 = (1+2^n.factorization 2).factorization 3 +
+      ∑ p ∈ badPrimes n, (p+1).factorization 3 := by
+  classical
+  have all : ∑ p ∈ n.primeFactors, (1+p^n.factorization p).factorization 3 =
+      n.factorization 3 := by
+    rw [← Nat.factorization_prod_apply (by intros; omega),
+      OMA.R_Erdos1052_erdos_1052_R1.prod_eq_two_mul h,
+      Nat.factorization_mul (by decide) h.2.ne',Finsupp.add_apply]
+    norm_num
+  rw [← all]
+  unfold badPrimes
+  rw [Finset.sum_filter]
+  have binary : (1+2^n.factorization 2).factorization 3 =
+      ∑ p ∈ n.primeFactors, (if p=2 then (1+2^n.factorization 2).factorization 3 else 0) := by
+    simp [hb]
+  rw [binary,← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro p hp
+  by_cases two : p=2
+  · subst p; simp
+  by_cases three : p=3
+  · subst p
+    have pos := fact_pos hp
+    have d := dvd_pow_self 3 (by omega : n.factorization 3≠0)
+    have no : ¬3 ∣ 1+3^n.factorization 3 := by omega
+    simp [Nat.factorization_eq_zero_of_not_dvd no]
+  rw [simple p hp two three,pow_one]
+  by_cases res : p%3=2
+  · simp [two,res,add_comm]
+  · have no : ¬3 ∣ 1+p := by omega
+    simp [two,res,Nat.factorization_eq_zero_of_not_dvd no]
+
+theorem five_full_budget {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (hb : 2 ∈ n.primeFactors)
+    (simple : ∀ p ∈ n.primeFactors, p≠2 → p≠3 → n.factorization p=1)
+    (e : n.factorization 3=5) (many : 5 ≤ (badPrimes n).card) :
+    (badPrimes n).card=5 ∧ Even (n.factorization 2) ∧
+      ∀ p ∈ badPrimes n, (p+1).factorization 3=1 := by
+  classical
+  have pos (p : ℕ) (hp : p ∈ badPrimes n) : 1 ≤ (p+1).factorization 3 := by
+    have res := (Finset.mem_filter.mp hp).2.2
+    exact (show Nat.Prime 3 by norm_num).factorization_pos_of_dvd (by omega) (by omega)
+  have count : (badPrimes n).card ≤ ∑ p ∈ badPrimes n, (p+1).factorization 3 := by
+    simpa using Finset.sum_le_sum pos
+  have b := ternary_budget h hb simple
+  rw [e] at b
+  have cz : (1+2^n.factorization 2).factorization 3=0 := by omega
+  refine ⟨by omega,?_,?_⟩
+  · by_contra ev
+    have odd := Nat.not_even_iff_odd.mp ev
+    have dv : 3 ∣ 1+2^n.factorization 2 := by
+      simpa only [one_pow,add_comm] using odd.nat_add_dvd_pow_add_pow 2 1
+    have big := (show Nat.Prime 3 by norm_num).factorization_pos_of_dvd
+      (by positivity : 1+(2:ℕ)^n.factorization 2≠0) dv
+    omega
+  · intro p hp
+    have rest : ((badPrimes n).erase p).card ≤ ∑ q ∈ (badPrimes n).erase p, (q+1).factorization 3 := by
+      simpa using Finset.sum_le_sum fun q hq ↦ pos q (Finset.mem_of_mem_erase hq)
+    rw [Finset.card_erase_of_mem hp] at rest
+    have part := Finset.add_sum_erase (badPrimes n) (fun q : ℕ ↦ (q+1).factorization 3) hp
+    have := pos p hp
+    omega
+
 end OMA.ThreeBadPrimes
 #print axioms OMA.ThreeBadPrimes.seed_27
 #print axioms OMA.ThreeBadPrimes.seven_forces_137
 #print axioms OMA.ThreeBadPrimes.six_repeats_five
 #print axioms OMA.ThreeBadPrimes.eight_repeats_seven
+
+#print axioms OMA.ThreeBadPrimes.ternary_budget
+#print axioms OMA.ThreeBadPrimes.five_full_budget
