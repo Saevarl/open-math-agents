@@ -196,13 +196,11 @@ theorem finite_source_mass {B L : Finset ℕ} (h3 : 3 ∉ B)
     (source p p.property).2.2
   exact ⟨x,hx,by simp [hx]⟩
 
-theorem finite_nonMersenne_mass {B L : Finset ℕ} (h3 : 3 ∉ B)
+theorem finite_nonMersenne_exact {B L : Finset ℕ} (h3 : 3 ∉ B)
     (source : ∀ p ∈ L, 2 ∣ p+1 ∧ p%3 = 1 ∧
       ∀ q, q.Prime → q ≠ 2 → q ∣ p+1 → q ∈ B)
     (nmp : ∀ p ∈ L, ∀ k : ℕ, p+1 ≠ 2^k) :
-    ∑ p ∈ L, (2:ℝ)/(p+1) ≤ (4/3:ℝ)*(euler B reciprocal-1) := by
-  have h := euler_twisted_le B
-  apply le_trans _ (show euler B reciprocal+1/3*euler B twisted-4/3 ≤ _ by linarith)
+    ∑ p ∈ L, (2:ℝ)/(p+1) ≤ euler B reciprocal + (1/3:ℝ)*euler B twisted - 4/3 := by
   apply compare_labels _ (nonMersenne_mass B h3) (fun x ↦ by split_ifs <;> positivity)
   intro p
   obtain ⟨x,hx⟩ := exists_label (source p p.property).1 (source p p.property).2.1
@@ -212,6 +210,14 @@ theorem finite_nonMersenne_mass {B L : Finset ℕ} (h3 : 3 ∉ B)
     apply nmp p p.property (2*x.2+1)
     simpa [label,eq] using hx.symm
   exact ⟨x,hx,by simp [hx,hn]⟩
+
+theorem finite_nonMersenne_mass {B L : Finset ℕ} (h3 : 3 ∉ B)
+    (source : ∀ p ∈ L, 2 ∣ p+1 ∧ p%3 = 1 ∧
+      ∀ q, q.Prime → q ≠ 2 → q ∣ p+1 → q ∈ B)
+    (nmp : ∀ p ∈ L, ∀ k : ℕ, p+1 ≠ 2^k) :
+    ∑ p ∈ L, (2:ℝ)/(p+1) ≤ (4/3:ℝ)*(euler B reciprocal-1) := by
+  have h := euler_twisted_le B
+  exact (finite_nonMersenne_exact h3 source nmp).trans (by linarith)
 
 private theorem one_sub_sum {ι : Type*} [DecidableEq ι] (S : Finset ι) (w : ι → ℝ)
     (hw : ∀ x ∈ S, 0 ≤ w x ∧ w x ≤ 1) :
@@ -242,6 +248,82 @@ theorem euler_budget {B : Finset ℕ} (primes : ∀ p ∈ B, p.Prime)
   have h : (1:ℝ) < p := by exact_mod_cast (primes p hp).one_lt
   exact ⟨by positivity,(inv_lt_one_of_one_lt₀ h).le⟩
 
+/-- A source with r = 49 would have odd part 25. When 5 is repeated,
+the exact Euler mass includes this label although it cannot be a prime. -/
+theorem prime_source_mass {B L : Finset ℕ} (h3 : 3 ∉ B)
+    (pr : ∀ p ∈ L, p.Prime)
+    (source : ∀ p ∈ L, 2 ∣ p+1 ∧ p%3 = 1 ∧
+      ∀ q, q.Prime → q ≠ 2 → q ∣ p+1 → q ∈ B)
+    (nmp : ∀ p ∈ L, ∀ k : ℕ, p+1 ≠ 2^k) :
+    ∑ p ∈ L, (2:ℝ)/(p+1) ≤ euler B reciprocal + (1/3:ℝ)*euler B twisted - 4/3 -
+      (if 5 ∈ B then 1/25 else 0) := by
+  classical
+  by_cases five : 5 ∈ B
+  · have no49 : 49 ∉ L := fun hl ↦ (by decide : ¬Nat.Prime 49) (pr 49 hl)
+    have sc : ∀ p ∈ insert 49 L, 2 ∣ p+1 ∧ p%3=1 ∧
+        ∀ q, q.Prime → q ≠ 2 → q ∣ p+1 → q ∈ B := by
+      intro p hp
+      rcases Finset.mem_insert.mp hp with rfl | old
+      · refine ⟨by decide,by decide,?_⟩
+        intro q hq h2 hd
+        have split := (hq.dvd_mul).mp (show q ∣ 2 * 5^2 from hd)
+        rcases split with t | t
+        · exact (h2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp t)).elim
+        · rwa [(Nat.prime_dvd_prime_iff_eq hq (by decide : Nat.Prime 5)).mp (hq.dvd_of_dvd_pow t)]
+      · exact source p old
+    have nm : ∀ p ∈ insert 49 L, ∀ k : ℕ, p+1 ≠ 2^k := by
+      intro p hp k
+      rcases Finset.mem_insert.mp hp with rfl | old
+      · intro eq
+        have hd : 5 ∣ (2:ℕ)^k := eq ▸ (by decide : 5 ∣ 49+1)
+        exact (by decide : ¬ (5 ∣ 2)) ((by decide : Nat.Prime 5).dvd_of_dvd_pow hd)
+      · exact nmp p old k
+    have bound := finite_nonMersenne_exact h3 sc nm
+    rw [Finset.sum_insert no49] at bound
+    norm_num [five] at bound ⊢
+    linarith
+  · simpa [five] using finite_nonMersenne_exact h3 source nmp
+
+theorem path_cap_of_mass {L : Finset ℕ} (large : ∀ r ∈ L, 1 < r) {W : ℝ}
+    (bound : ∑ r ∈ L, (2:ℝ)/(r+1) ≤ W) (sub : W < 1) :
+    ∏ r ∈ L, (((r:ℝ)+1)/(r-1)) ≤ (1-W)⁻¹ := by
+  have budget := inverse_budget L (fun p : ℕ ↦ (2:ℝ)/(p+1))
+    (by intro x hx; have hp : (1:ℝ)<x := by exact_mod_cast large x hx
+        exact ⟨by positivity,(div_le_iff₀ (by linarith)).mpr (by linarith)⟩) (bound.trans_lt sub)
+  calc
+    _ = ∏ p ∈ L, (1-(2:ℝ)/(p+1))⁻¹ := by
+      apply Finset.prod_congr rfl
+      intro p hp
+      have hp' : (1:ℝ)<p := by exact_mod_cast large p hp
+      rw [one_sub_div (by linarith)]
+      field_simp [show (p:ℝ)-1 ≠ 0 by linarith, show (p:ℝ)+1-2 ≠ 0 by linarith]
+      ring
+    _ ≤ _ := budget
+    _ ≤ _ := inv_anti₀ (by linarith) (by linarith)
+
+/-- The Euler contribution of a named finite set of bases. The remaining
+bases enter only through the sum of their reciprocals. -/
+theorem split_euler {R C : Finset ℕ} (sub : C ⊆ R) (pr : ∀ q ∈ R, q.Prime)
+    {T : ℝ} (tail : ∑ q ∈ R \ C, (q:ℝ)⁻¹ = T) (small : T < 1) :
+    euler R reciprocal + (1/3:ℝ)*euler R twisted ≤
+      (euler C reciprocal + (1/3:ℝ)*euler C twisted)/(1-T) := by
+  have part (f : ℕ →* ℝ) : euler R f = euler C f * euler (R \ C) f := by
+    simp only [euler,Finset.filter_true_of_mem pr,Finset.filter_true_of_mem
+      (fun p hp ↦ pr p (sub hp)),Finset.filter_true_of_mem (fun p hp ↦ pr p (Finset.mem_sdiff.mp hp).1)]
+    exact (Finset.prod_sdiff sub).symm.trans (mul_comm ..)
+  have t := euler_budget (B := R \ C) (fun p hp ↦ pr p (Finset.mem_sdiff.mp hp).1)
+    (by rwa [tail])
+  rw [tail] at t
+  have nonneg (f : ℕ →* ℝ) (hf : ∀ p, p.Prime → ‖f p‖ < 1) : 0 ≤ euler C f :=
+    Finset.prod_nonneg fun p hp ↦ inv_nonneg.mpr (by
+      have hf' := (le_abs_self _).trans_lt (hf p (Finset.mem_filter.mp hp).2)
+      linarith)
+  rw [part reciprocal,part twisted,div_eq_mul_inv (euler C reciprocal + _),add_mul]
+  apply add_le_add (mul_le_mul_of_nonneg_left t (nonneg _ (fun _ h ↦ reciprocal_lt h)))
+  rw [mul_assoc]
+  apply mul_le_mul_of_nonneg_left _ (by norm_num)
+  exact mul_le_mul_of_nonneg_left ((euler_twisted_le _).trans t) (nonneg _ (fun _ h ↦ twisted_lt h))
+
 /-- The full simple-path budget away from Mersenne sources, uniformly in
 the repeated prime exponents and in the number of repeated primes. -/
 theorem nonMersenne_path_product {B L : Finset ℕ} (h3 : 3 ∉ B)
@@ -262,19 +344,8 @@ theorem nonMersenne_path_product {B L : Finset ℕ} (h3 : 3 ∉ B)
     linarith
   have sub : (4/3:ℝ)*(H/(1-H)) < 1 := by
     rw [← mul_div_assoc,div_lt_iff₀ (by linarith)]; linarith
-  have budget := inverse_budget L (fun p : ℕ ↦ (2:ℝ)/(p+1))
-    (by intro x hx; have hp : (1:ℝ)<x := by exact_mod_cast large x hx
-        exact ⟨by positivity,(div_le_iff₀ (by linarith)).mpr (by linarith)⟩) (bound.trans_lt sub)
   calc
-    _ = ∏ p ∈ L, (1-(2:ℝ)/(p+1))⁻¹ := by
-      apply Finset.prod_congr rfl
-      intro p hp
-      have hp' : (1:ℝ)<p := by exact_mod_cast large p hp
-      rw [one_sub_div (by linarith)]
-      field_simp [show (p:ℝ)-1 ≠ 0 by linarith, show (p:ℝ)+1-2 ≠ 0 by linarith]
-      ring
-    _ ≤ _ := budget
-    _ ≤ (1-(4/3:ℝ)*(H/(1-H)))⁻¹ := inv_anti₀ (by linarith) (by linarith)
+    _ ≤ _ := path_cap_of_mass large bound sub
     _ = _ := by
       rw [← mul_div_assoc,one_sub_div (by linarith),inv_div]
       congr 1
@@ -316,6 +387,21 @@ theorem repeated_power_product {B : Finset ℕ} {e : ℕ → ℕ}
     _ ≤ _ := inverse_budget B v (fun p hp ↦ ⟨pos p,(each p hp).le⟩) (bnd.trans_lt little)
     _ ≤ _ := inv_anti₀ (by linarith) (by linarith)
 
+theorem split_repeated_product {R C : Finset ℕ} (sub : C ⊆ R) {e : ℕ → ℕ}
+    (pr : ∀ q ∈ R, q.Prime) (rep : ∀ q ∈ R, 2 ≤ e q)
+    {T : ℝ} (tail : ∑ q ∈ R \ C, (q:ℝ)⁻¹ = T) (small : T < 1) :
+    ∏ q ∈ R, (1+((q:ℝ)^e q)⁻¹) ≤ (∏ q ∈ C, (1+((q:ℝ)^2)⁻¹))*(1-T^2)⁻¹ := by
+  have D := repeated_power_product (B := R \ C) (e := e)
+    (fun p hp ↦ pr p (Finset.mem_sdiff.mp hp).1)
+    (fun p hp ↦ rep p (Finset.mem_sdiff.mp hp).1) tail small
+  rw [← Finset.prod_sdiff sub, mul_comm]
+  apply mul_le_mul _ D (by positivity) (by positivity)
+  apply Finset.prod_le_prod (fun _ _ ↦ by positivity)
+  intro q hq
+  have ht : (1:ℝ) < q := by exact_mod_cast (pr q (sub hq)).one_lt
+  apply add_le_add_right
+  exact inv_anti₀ (by positivity) (pow_le_pow_right₀ ht.le (rep q (sub hq)))
+
 end OMA.SourceMass
 
 #print axioms OMA.SourceMass.dyadic_mass
@@ -327,3 +413,7 @@ end OMA.SourceMass
 #print axioms OMA.SourceMass.nonMersenne_path_product
 
 #print axioms OMA.SourceMass.repeated_power_product
+
+#print axioms OMA.SourceMass.prime_source_mass
+#print axioms OMA.SourceMass.split_euler
+#print axioms OMA.SourceMass.split_repeated_product

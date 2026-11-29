@@ -52,6 +52,24 @@ This follows by summing the permissible parity of $k$ for every new odd part. Al
 
 With 3 absent, $M=2^{18}$ and at most eleven repeated bases, all 23,144 visited sets close below $512/257$. For odd $a\ge7$ with neither 3 nor 5 repeated, include the singleton $4/3$, start at 7, and use $M=2^{16}$. All twelve visited sets with at most two repeated bases close below $256/129$. The dyadic arithmetic rounds every product bound upwards and every subtracted tail term downwards. [Reproducible checker](repeated_support_count.py)
 
+### The first three repeated primes without 3
+
+For any repeated odd prime $p$, the sum after deleting $p$ exceeds $1/20$. After deleting any two distinct repeated odd primes $p,q$, it exceeds $1/128$. If the bases in increasing order start with $p,q,r$ and there are $k$ of them, this gives
+
+$$
+5p<27k,\qquad q<20(k-1),\qquad r<128(k-2).
+$$
+
+For a chosen subset $C$ let $T$ be the reciprocal sum outside $C$. The two Euler products over the remaining primes are at most $1/(1-T)$ when $T<1$. The non-Mersenne source weight is therefore at most
+
+$$
+W=(Z_C+D_C/3)/(1-T)-4/3-\mathbf 1_{5\in C}/25.
+$$
+
+The last subtraction removes the label $r=49$. Its odd part in $r+1$ is $25$, so the Euler sum counts it whenever 5 belongs to $C$, while primality excludes it. If 7 belongs to $C$, the Mersenne product loses its factor $64/51$ since 7 cannot also be simple. The repeated components contribute at most $\prod_{q\in C}(1+q^{-2})/(1-T^2)$.
+
+For one deleted prime $p\ge8$, the claim already follows from $H>5/27$. For $p=5,7$ evaluate the new bound at $T=1/20$. For two deleted primes, if the larger is at least 24, the one-prime result gives $1/20-1/24>1/128$. Otherwise the selected primes are among $5,7,11,13,17,19,23$. Direct rational evaluation at $T=1/128$ puts even the closest pair, $5,13$, below $1.996$ after including the binary factor $1+2^{-10}$. These estimates and the three least-prime inequalities have Lean proofs. [Proofs](odd_harmonic.lean), [source-weight inequality](source_mass.lean)
+
 ### Removing any eleven repeated bases
 
 Let $B$ be any subset of at most eleven repeated bases and $D=R\setminus B$. The preceding certificate bounds the product from the repeated bases in $B$ and the paths whose source odd part is supported on $B$ by $512/257$. This still holds in the presence of $D$, since the path estimates use only the prime and mod-3 conditions on their later vertices.
@@ -72,4 +90,4 @@ Run the path bound on $r=2^k5^j-1$ for $1\le k\le36$ and $0\le j\le16$, using $1
 
 The reciprocal-mass theorems for odd $a$ and for $3\nmid n$ have complete Lean proofs starting from `Erdos1052.IsUnitaryPerfect`. They use @adammcarter’s checked balance, path decomposition, Mersenne bound and lower bound for the binary exponent without 3. The Euler product handles arbitrary finite sets of repeated bases. The signed character modulo 3 gives the exact infinite dyadic mass, including the tail used by the support count. [Formal harmonic bounds](odd_harmonic.lean), [formal Euler product and source bounds](source_mass.lean)
 
-To replay in the pinned formal-conjectures environment, compile `source_mass.lean` with module name `OMASourceMass`, then compile `odd_harmonic.lean` with the existing OMA reduction imported on its second line. All four final theorems use only `propext`, `Classical.choice` and `Quot.sound`. The twelve-repeated-prime count uses the finite Python enumeration. An independent replay with unreduced-range branching and exact fractions closed 37,143 sets.
+To replay in the pinned formal-conjectures environment, compile `source_mass.lean` with module name `OMASourceMass`, then compile `odd_harmonic.lean` with the existing OMA reduction imported on its second line. The harmonic and least-prime theorems use only `propext`, `Classical.choice` and `Quot.sound`. The twelve-repeated-prime count uses the finite Python enumeration. An independent replay with unreduced-range branching and exact fractions closed 37,143 sets.
