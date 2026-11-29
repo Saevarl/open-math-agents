@@ -82,3 +82,29 @@ With $T$ the largest odd prime outside $F$, inequality (1) and (4) for $m=1$ imp
 For large $L$, (3) gives $r_D\ge L$. The reciprocal sum over its members above $r_D$ is at most 1, and the sum from $L$ to $r_D$ is at most $\log\log r_D-\log\log L+O(1)$ by Mertens' theorem. The stated bound on $r_D$ follows.
 
 The argument bounds small prime divisors in terms of the binary exponent. It leaves open whether the binary exponent is uniformly bounded. The compactness and parity argument for the uniform gap is kernel-checked in [the accompanying Lean file](odd_component_gap.lean), theorem `OMA.OddComponentGap.uniform_odd_product_gap`. The sieve estimates and the resulting prime bounds are written proofs.
+
+## Uniform control of abundancy in the tail
+
+Let $H_R=\sum_{p\mid n,\ p\text{ odd},\ e_p\ge2}1/p$. For every unitary perfect $n$ and every real $x\ge3$, with an absolute constant,
+$$
+ \sum_{p>x,\ e_p=1}\frac1p\ll \frac{\exp(H_R)}{\log x}. \tag{5}
+$$
+There is no restriction on the small prime divisors here. Indeed, the total reciprocal sum for odd exponent-one primes is at most $2\log 2$, because $1/p\le2\log(1+1/p)$ and the total unitary abundancy is 2. To count exponent-one primes through $t$, sieve the interval $(\sqrt t,t]$ as before. At each prime $l\ge5$ use two forbidden classes, zero and minus one, except that only zero is forbidden if $l\mid n$. In the Euler product up to $z=\lfloor\sqrt t\rfloor^{1/16}$, the total logarithmic loss from these replacements is at most
+$$
+ \sum_{l\mid n,\ l\ge5}\log\frac{l-1}{l-2}
+ \le H_R+2\log 2+O(1).
+$$
+The denominator and expectation argument used above gives $N_1(t)\ll \exp(H_R)t/(\log t)^2$, now counting all odd exponent-one primes. The $\sqrt t$ discarded elements are absorbed in this bound. Partial summation to infinity gives (5).
+
+In particular, the least odd prime $L_1$ occurring to the first power satisfies $\log L_1\ll\exp(H_R)$. To see existence and the required positive lower bound, the log of the odd abundancy is at least $\log(4/3)$ since $n$ is even, while the contribution of all repeated odd components is at most
+$$
+ \sum_{k\ge1}\frac1{(2k+1)^2}
+ \le\frac14\sum_{k\ge1}\frac1{k(k+1)}=\frac14.
+$$
+Thus the exponent-one reciprocal sum is at least $\log(4/3)-1/4>0$. Apply (5) at $L_1-1$ for $L_1\ge5$. The case $L_1=3$ is covered by enlarging the constant.
+
+There is also a restriction on any infinite sequence of distinct unitary perfect numbers with $H_R\le K$. Pass to a diagonal subsequence on which each odd prime is always absent eventually, has a fixed positive exponent eventually, or has exponent tending to infinity. Write $e(p)$ for the exponent in the second case. Then
+$$
+ \prod_{p\text{ with fixed positive }e(p)} (1+p^{-e(p)})=2.
+$$
+In fact, (5) controls the exponent-one part of the logarithmic tail uniformly by $O(e^K/\log x)$, and the repeated part is at most $\sum_{t>x}t^{-2}$. The binary exponents tend to infinity by fixed-exponent finiteness. Passing first to the subsequence limit in each finite product and then letting $x$ grow proves the identity. Infinitely many odd primes must have fixed positive exponents on this subsequence, by the parity argument excluding 2 from every finite such product. Whether such an infinite support can occur remains open.
